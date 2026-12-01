@@ -358,7 +358,10 @@ $('dSave').onclick=()=>{const o=parseFloat($('dOre').value),ts=$('dTs').value?ne
 $('dList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,en=D[i];
  if(b.dataset.a==='del'){if(confirm('Eliminare questa voce del diario?')){D.splice(i,1);dSave()}return}
  Object.assign(F,en.F);Object.assign(G,en.G);Object.assign(C,en.C);Object.assign(P,en.P);Object.assign(V,en.V);store.set('avid-g',G);store.set('avid-c',C);store.set('avid-p',P);store.set('avid-v',V);location.hash='#forze'});
-$('dExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download=`diario-avid-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+let DL=null;(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}})();
+$('dExp').onclick=async()=>{const name=`diario-avid-${new Date().toISOString().slice(0,10)}.json`,txt=JSON.stringify(D,null,1);
+ if(DL){try{await DL.save({filename:name,data:txt});warn('dWarn',0,`Diario esportato in ${name}.`)}catch(e){warn('dWarn',1,'Esportazione annullata.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('dImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;let n=0;for(const x of arr)if(x&&x.ts&&x.C&&!D.some(d=>d.ts===x.ts&&d.ore===x.ore&&d.note===x.note)){D.push(x);n++}D.sort((a,b)=>b.ts.localeCompare(a.ts));dSave();warn('dWarn',0,`Importate ${n} voci.`)}catch(err){warn('dWarn',1,'File non valido: serve un diario esportato da questa pagina.')}e.target.value=''};
 
 /* ---------- NAVIGAZIONE ---------- */
