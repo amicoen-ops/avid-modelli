@@ -1,6 +1,6 @@
 # Modelli Avid I-A517
 
-Pagina web (un solo file `index.html`, nessuna dipendenza) con cinque modelli fisici tarati sull'Avid Flyer Mk IV STOL I-A517 (Rotax 582 UL DCDI). Pensata per il telefono: barra delle schede in basso, guida iniziale con tour, impostazioni salvate sul dispositivo.
+Pagina web (un solo file `index.html`, nessuna dipendenza) con cinque modelli più diario e taratura, fisici tarati sull'Avid Flyer Mk IV STOL I-A517 (Rotax 582 UL DCDI). Pensata per il telefono: barra delle schede in basso, guida iniziale con tour, impostazioni salvate sul dispositivo.
 
 ## Modelli
 
@@ -23,10 +23,21 @@ Pagina web (un solo file `index.html`, nessuna dipendenza) con cinque modelli fi
 
 ## Ipotesi e taratura
 
-- Massa in salita solo stimata 280 kg; rendimento elica 0,65 (salita) e 0,70 (crociera); fattore di Oswald 0,75
-- Dalla salita misurata si ricava la resistenza a 90 km/h (≈ 355 N) e quindi CD0 ≈ 0,062; efficienza massima stimata ≈ 8,3 (elica ferma). Per la planata il valore predefinito è 7, da sostituire con quello misurato in volo
-- Verifica: il modello stima 9 L/h a 90 km/h e 13 L/h a 110 km/h, contro i ~10 e ~14 misurati
-- Limiti: modello stazionario, nessun effetto suolo; oltre ~140 km/h il rendimento dell'elica cambia e il modello è meno affidabile. Il centraggio non è calcolato finché non sono noti i bracci del peso a vuoto e dei serbatoi
+Il modello è tarato su tre misure di volo di I-A517, che si cambiano dalla scheda Diario → Taratura:
+
+| Misura | Valore iniziale | Cosa ne ricava il modello |
+|---|---|---|
+| Planata (verificata con Fabio) | 1:11,5 al minimo, 90 km/h, 382 kg | resistenza della cellula: CD0 ≈ 0,027 + elica al minimo 0,004 |
+| Salita a tutto gas | 1600 ft/min, 90 km/h, 280 kg | trazione disponibile ≈ 28 kW (≈ 43 kW all'albero con elica 65%) |
+| Consumo | 14 L/h a 110 km/h, 382 kg | catena benzina → trazione: ≈ 1,5 L/h per kW utile |
+
+- In questo modo elica e carburazione reali entrano nel calcolo: non si usano un rendimento dell'elica o un consumo specifico da manuale, ma il risultato misurato. Se si cambia elica o si mettono a punto i carburatori, va rifatta la misura del consumo (ed eventualmente della salita).
+- La densità dell'aria dipende da quota e temperatura esterna (cursore e scenari «Estate 30 °C» / «Inverno 0 °C»); la potenza disponibile scala con la densità (motore aspirato).
+- Massa: cursore libero fino a 382 kg; dal Diario le forze usano il peso al decollo calcolato.
+- Fattore di Oswald 0,75 e CLmax ≈ 2,55 dagli stalli misurati. Una sola misura di planata non separa la resistenza parassita dall'indotta: una seconda planata misurata a velocità diversa (per esempio 110 km/h) permetterebbe di tarare anche il fattore di Oswald.
+- Elica a motore spento (stime): ferma ΔCD 0,0025, al minimo 0,004, in mulinello 0,012.
+- Con i valori iniziali il modello dà 11,7 L/h a 90 km/h (misurati ~10) e 14,0 a 110. Il rendimento benzina → albero risulta ≈ 11% con elica supposta al 70%: o l'elica in crociera rende meno del 70% o il motore consuma più del dato di manuale; il modello non ha bisogno di separarli.
+- Limiti: modello stazionario, nessun effetto suolo; il centraggio non è calcolato finché non sono noti i bracci del peso a vuoto e dei serbatoi. Effetto P e soffio dell'elica usano una geometria stimata (vedi registro modifiche).
 
 ## Uso
 
@@ -43,3 +54,4 @@ Apri `index.html` nel browser (anche offline) o dalla pagina GitHub Pages del re
 - **2026-12-01** — Nuova scheda **Diario** (sesta voce della barra). Ogni voce contiene data e ora, contaore di bordo e note, più l'istantanea di tutte le impostazioni: carburante per serbatoio, peso, vento, planata e forze, con la massa delle forze pari al peso al decollo calcolato. «Carica e simula» ripristina tutto e apre le Forze. Mostra le ore tra una voce e l'altra e chiede conferma se il contaore inserito è inferiore all'ultimo. Esporta e importa in JSON. Dati salvati sul dispositivo (chiave `avid-d`). Nella guida iniziale ci sono due nuovi passi (serbatoi e diario), che aprono da soli la scheda giusta.
 - **2026-12-01** — Diario: «Esporta» funziona anche dentro la pagina pubblicata su Claude, tramite il salvataggio file della piattaforma. Su GitHub Pages resta il download normale.
 - **2026-12-01** — Correzione grafica su telefono: i valori delle letture vanno a capo invece di uscire dal riquadro; «Squilibrio ali» in forma breve («+0,7 kg sx»); la barra in basso con sei schede rimpicciolisce il testo e ci sta tutta, Vento compreso. Controllato a 360 px di larghezza su tutte le schede.
+- **2026-12-01** — **Ritaratura sulle misure reali.** Un pilota con lo stesso aereo ha osservato che i calcoli non tenevano conto di peso, densità (estate/inverno), elica e carburazione. Ora: (1) la resistenza viene dalla planata verificata con Fabio, 1:11,5 a motore al minimo (prima era stimata 1:8,3 dalla salita); (2) la potenza disponibile viene dalla salita misurata e scala con la densità; (3) il consumo viene da quello misurato, quindi elica e carburazione reali sono incluse; (4) nuova temperatura esterna nelle Forze, con scenari Estate 30 °C e Inverno 0 °C e lettura della densità; (5) nuova scelta motore «Al minimo» e scenario «Planata al minimo», che riproduce la misura; (6) nuovo pannello Diario → Taratura per inserire e aggiornare le misure, con il confronto modello/misure; (7) Planata: scala fino a 1:14, scenari «Misurata 1:11,5» e «Prudente 1:9». Le resistenze in crociera scendono da ~520 N a ~300 N a 110 km/h; consumi e salita restano allineati alle misure. Aggiunto un passo nella guida.
