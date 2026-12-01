@@ -1,0 +1,37 @@
+# Modelli Avid I-A517
+
+Pagina web (un solo file `index.html`, nessuna dipendenza) con cinque modelli fisici tarati sull'Avid Flyer Mk IV STOL I-A517 (Rotax 582 UL DCDI). Pensata per il telefono: barra delle schede in basso, guida iniziale con tour, impostazioni salvate sul dispositivo.
+
+## Modelli
+
+| Scheda | Cosa calcola | Formule |
+|---|---|---|
+| Forze | portanza, peso, trazione, resistenza, CL, fattore di carico in virata, stallo nella condizione, potenza all'albero, consumo, rateo di salita | L = n·W, n = 1/cos φ, CL = 2L/(ρSV²), CD = CD0 + CL²/(π·e·A), P = D·V/η |
+| Planata | raggio raggiungibile da motore piantato, tempo in aria, rateo di discesa, effetto del vento | R = h·E, t = h/(V/E), spostamento = Vvento·t |
+| Carburante | autonomia, carburante necessario (volo + alternato + 30 min), litri all'arrivo, spia riserva | t = (L − 1)/consumo |
+| Peso | peso al decollo, margine sul massimo, carburante massimo caricabile, carico alare, stallo stimato | M = vuoto + occupanti + bagaglio + L·0,72 |
+| Vento | componenti frontale e traverso per La Carolina 18/36 e Il Falco 07/25, pista consigliata | frontale = V·cos α, traverso = V·sin α |
+
+## Dati usati (verificati dal proprietario, prevalgono sul manuale)
+
+- Apertura alare 9,09 m; superficie alare 11,38 m² (122,46 ft², dato pubblicato Avid Flyer); allungamento ≈ 7,3
+- Peso a vuoto 165 kg; massimo al decollo 382 kg; carburante 73 L (35 + 35 + 3 di riserva), inutilizzabile < 1 L, spia riserva a 3 L
+- Rotax 582 mod. 99: 48 kW; consumo specifico 425 g/kWh
+- Stallo con flaperon: 45 km/h solo, 51,5 km/h in due → CLmax ≈ 2,55
+- Salita misurata ~1600 ft/min solo a 90 km/h tutto gas; consumi misurati ~10 L/h a 90–100 km/h, ~14 L/h a 110 km/h
+- Limiti +6 / −3 g; MoGas senza etanolo, 0,72 kg/L
+
+## Ipotesi e taratura
+
+- Massa in salita solo stimata 280 kg; rendimento elica 0,65 (salita) e 0,70 (crociera); fattore di Oswald 0,75
+- Dalla salita misurata si ricava la resistenza a 90 km/h (≈ 355 N) e quindi CD0 ≈ 0,062; efficienza massima stimata ≈ 8,3 (elica ferma). Per la planata il valore predefinito è 7, da sostituire con quello misurato in volo
+- Verifica: il modello stima 9 L/h a 90 km/h e 13 L/h a 110 km/h, contro i ~10 e ~14 misurati
+- Limiti: modello stazionario, nessun effetto suolo; oltre ~140 km/h il rendimento dell'elica cambia e il modello è meno affidabile. Il centraggio non è calcolato finché non sono noti i bracci del peso a vuoto e dei serbatoi
+
+## Uso
+
+Apri `index.html` nel browser (anche offline) o dalla pagina GitHub Pages del repository. La scheda si sceglie anche dall'indirizzo: `#forze`, `#planata`, `#carburante`, `#peso`, `#vento`.
+
+## Registro modifiche
+
+- 2026-12-01 — prima versione: cinque modelli, guida iniziale, salvataggio impostazioni sul dispositivo. Base per l'integrazione in HORIZON 2 (versione personale).
