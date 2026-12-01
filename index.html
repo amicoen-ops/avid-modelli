@@ -100,7 +100,7 @@ nav a[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--L)}
       <div class="read" id="fRead"></div><div class="warn" id="fWarn"></div>
     </div>
   </div>
-  <p class="info"><b>Modello tarato sulle tue misure</b> (scheda Diario → Taratura): la resistenza della cellula viene dalla planata misurata con Fabio (1:11,5 al minimo, 90 km/h, 382 kg), la potenza disponibile dalla salita misurata (1600 ft/min da solo a 90 km/h), la catena benzina → elica dal consumo misurato (14 L/h a 110 km/h). Così elica e carburazione reali entrano nel calcolo invece di valori teorici. Densità dell'aria da quota e temperatura esterna (estate/inverno). Formule: L = n·W, CL = 2L/(ρSV²), CD = CD0 + CD elica + CL²/(πeA), con superficie 11,38 m², allungamento 7,3, e = 0,75, CLmax ≈ 2,55 dagli stalli misurati. A motore spento: W·sinγ = D. Resistenza dell'elica stimata: al minimo ΔCD 0,004, ferma 0,0025, in mulinello 0,012. Restano stime da verificare: per effetto P e soffio, elica Ø 1,70 m, 6200 giri/2,58, deriva 0,8 m² a 3,6 m, metà della coda nel getto, calettamento ala 2°.</p>
+  <p class="info"><b>Modello tarato sulle tue misure</b> (scheda Diario → Taratura): la resistenza della cellula viene dalla planata misurata con Fabio (1:11,5 al minimo, 90 km/h, massa sotto i 382 kg: valore iniziale 340 kg, da precisare), la potenza disponibile dalla salita misurata (1600 ft/min da solo a 90 km/h), la catena benzina → elica dal consumo misurato (14 L/h a 110 km/h). Così elica e carburazione reali entrano nel calcolo invece di valori teorici. Densità dell'aria da quota e temperatura esterna (estate/inverno). Formule: L = n·W, CL = 2L/(ρSV²), CD = CD0 + CD elica + CL²/(πeA), con superficie 11,38 m², allungamento 7,3, e = 0,75, CLmax ≈ 2,55 dagli stalli misurati. A motore spento: W·sinγ = D. Resistenza dell'elica stimata: al minimo ΔCD 0,004, ferma 0,0025, in mulinello 0,012. Restano stime da verificare: per effetto P e soffio, elica Ø 1,70 m, 6200 giri/2,58, deriva 0,8 m² a 3,6 m, metà della coda nel getto, calettamento ala 2°.</p>
 </section>
 
 <section class="view" id="v-planata">
@@ -175,7 +175,7 @@ nav a[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--L)}
   <div class="ctl" id="kBox" style="margin-top:14px">
     <h3 style="margin:0 0 4px">Taratura con le tue misure</h3>
     <p class="sum" style="margin:0 0 10px;color:var(--soft)">Il modello non usa coefficienti presi dai libri: li ricava da tre misure fatte su I-A517. Inserisci i valori che verifichi in volo; tutto il resto (forze, consumi, salita, planata, emergenza) si ricalcola.</p>
-    <div class="f"><label>Planata misurata</label><div class="two"><div class="f"><label for="kE">Efficienza 1:E (al minimo)</label><input type="number" id="kE" min="4" max="20" step="0.1" inputmode="decimal"></div><div class="f"><label for="kvE">a km/h</label><input type="number" id="kvE" min="60" max="140" step="1" inputmode="numeric"></div></div><div class="f"><label for="kmE">massa (kg)</label><input type="number" id="kmE" min="230" max="382" step="1" inputmode="numeric"></div></div>
+    <div class="f"><label>Planata misurata</label><div class="two"><div class="f"><label for="kE">Efficienza 1:E (al minimo)</label><input type="number" id="kE" min="4" max="20" step="0.1" inputmode="decimal"></div><div class="f"><label for="kvE">a km/h</label><input type="number" id="kvE" min="60" max="140" step="1" inputmode="numeric"></div></div><div class="f"><label for="kmE">massa durante la misura (kg)</label><input type="number" id="kmE" min="230" max="382" step="1" inputmode="numeric"></div></div>
     <div class="f"><label>Consumo misurato</label><div class="two"><div class="f"><label for="kC">L/h</label><input type="number" id="kC" min="5" max="25" step="0.5" inputmode="decimal"></div><div class="f"><label for="kvC">a km/h</label><input type="number" id="kvC" min="60" max="169" step="1" inputmode="numeric"></div></div><div class="f"><label for="kmC">massa (kg)</label><input type="number" id="kmC" min="230" max="382" step="1" inputmode="numeric"></div></div>
     <div class="f"><label>Salita misurata a tutto gas</label><div class="two"><div class="f"><label for="kR">ft/min</label><input type="number" id="kR" min="100" max="3000" step="10" inputmode="numeric"></div><div class="f"><label for="kvR">a km/h</label><input type="number" id="kvR" min="55" max="130" step="1" inputmode="numeric"></div></div><div class="f"><label for="kmR">massa (kg)</label><input type="number" id="kmR" min="230" max="382" step="1" inputmode="numeric"></div></div>
     <div class="read" id="kRead"></div><div class="warn" id="kWarn"></div>
@@ -220,8 +220,8 @@ const F={m:382,v:110,p:0,h:740,e:0,t:15};const fIds=[['fm','m'],['fv','v'],['fp'
 /* motore spento: ΔCD elica (mulinello tarato su efficienza max ≈ 7, ferma stimata) e geometria stimata per effetto P e soffio */
 const DCD=[0,0.012,0.0025,0.004],DPROP=1.70,AP=Math.PI*DPROP*DPROP/4,RID=2.58,RPMTO=6200,SFIN=0.8,LT=3.6,IMM=0.5,AW=2*Math.PI*AR/(AR+2),ABL=6*Math.PI/180;
 /* ---------- TARATURA con le misure del pilota ---------- */
-const KDEF={E:11.5,vE:90,mE:382,cons:14,vC:110,mC:382,roc:1600,vR:90,mR:280};
-const K=Object.assign({},KDEF,store.get('avid-k',{}));
+const KDEF={E:11.5,vE:90,mE:340,cons:14,vC:110,mC:382,roc:1600,vR:90,mR:280};
+const K=Object.assign({},KDEF,store.get('avid-k',{}));if(!K.v2){if(K.mE===382)K.mE=340;K.v2=1}
 let CD0=0.0275,KF=1.36,PAV=28000;const R0=rho(740);
 function prAt(v,m,cd0,r=R0){const V=v/3.6,q=.5*r*V*V,CL=m*g/(q*S);return (cd0+k*CL*CL)*q*S*V}
 function calib(){const V=K.vE/3.6,q=.5*R0*V*V,CL=K.mE*g/(q*S);CD0=Math.max(0.012,CL/K.E-k*CL*CL-DCD[3]);
@@ -238,14 +238,14 @@ function fFail(m,vk,phi,h,e){const r=rhoF(h),V=vk/3.6,W=m*g,n=1/Math.cos(phi*Mat
  eps=V*Math.sin(ab)/(Om*0.75*R)/ABL,NP=T*eps*0.75*R/2,md=r*AP*(V+vs)/2,vth=Q/(md*0.75*R),beta=Math.atan(vth/vs),NS=.5*r*vs*vs*SFIN*2.5*beta*IMM*LT,
  Dl=(CD0+DCD[e||1]+k*CL*CL)*q*S,a=Dl/m,Vs=Math.sqrt(2*W*n/(r*S*CLmax)),ts=V>Vs?(V-Vs)/a:0;
  return{T,Q,vs,fon,foff,ab:ab*180/Math.PI,NP,NS,beta:beta*180/Math.PI,a,ts,rpm:RPMTO/RID}}
-const FP=[["Crociera 110",{m:382,v:110,p:0,h:740,e:0}],["Salita solo",{m:280,v:90,p:0,h:740,e:0}],["Avvicinamento",{m:382,v:90,p:0,h:740,e:0}],["Virata 45°",{m:382,v:100,p:45,h:740,e:0}],["Montagna 8000 ft",{m:300,v:100,p:0,h:8000,e:0}],["Motore piantato",{m:382,v:90,p:0,h:740,e:1}],["Planata al minimo",{m:382,v:90,p:0,h:740,e:3,t:15}],["Estate 30 °C",{t:30}],["Inverno 0 °C",{t:0}]];
+const FP=[["Crociera 110",{m:382,v:110,p:0,h:740,e:0}],["Salita solo",{m:280,v:90,p:0,h:740,e:0}],["Avvicinamento",{m:382,v:90,p:0,h:740,e:0}],["Virata 45°",{m:382,v:100,p:45,h:740,e:0}],["Montagna 8000 ft",{m:300,v:100,p:0,h:8000,e:0}],["Motore piantato",{m:382,v:90,p:0,h:740,e:1}],["Planata al minimo",{m:K.mE,v:K.vE,p:0,h:740,e:3,t:15}],["Estate 30 °C",{t:30}],["Inverno 0 °C",{t:0}]];
 const HI=43.5e6; /* potere calorifico inferiore benzina, J/kg */
 const WHY={
 "Crociera 110":"In crociera si va veloci e l'ala lavora con poco CL: quasi tutta la resistenza è parassita (attrito dell'aria su tela, montanti, carrello, motore scoperto), che cresce col quadrato della velocità. Per questo oltre i 100 km/h il consumo sale in fretta.",
 "Salita solo":"Da solo pesi meno: serve meno portanza, quindi meno resistenza indotta. La potenza che il motore ha in più rispetto al volo livellato non si perde: diventa quota, cioè energia potenziale m·g·h.",
 "Avvicinamento":"Lento e pesante, l'ala deve lavorare con CL alto: cresce la resistenza indotta, i vortici d'estremità che sono il prezzo della portanza. Si consuma poco perché si va piano, ma il margine sullo stallo si riduce.",
 "Virata 45°":"In virata la portanza si inclina: solo la parte verticale regge il peso, l'altra fa curvare. L'ala deve produrre n volte il peso, la resistenza indotta cresce con n² e serve più motore per non perdere quota.",
-"Planata al minimo":"Motore al minimo, come nella planata che hai misurato con Fabio: niente trazione utile, l'elica gira piano e frena poco. L'aereo vola scendendo; con il modello tarato sulla vostra misura dà 1:11,5 a 90 km/h e 382 kg.",
+"Planata al minimo":"Motore al minimo, come nella planata che hai misurato con Fabio: niente trazione utile, l'elica gira piano e frena poco. L'aereo vola scendendo; il modello è tarato su questa misura, quindi qui la riproduce.",
 "Motore piantato":"Motore spento: non c'è più trazione. L'aereo continua a volare perché scende: una parte del peso, W·sinγ, lo tira in avanti lungo la traiettoria e fa il lavoro che prima faceva l'elica. L'ala porta il resto, W·cosγ. Il carburante è sostituito dalla quota.",
 "Montagna 8000 ft":"In quota l'aria è meno densa: alla stessa velocità l'ala deve lavorare con CL più alto e il Rotax aspirato respira meno ossigeno, quindi rende meno potenza. Il margine di salita si assottiglia."};
 function fWhyOff(R,hit){const V=F.v/3.6,Pp=R.Dp*V,Pi=R.Di*V,Pe=R.Dpr*V,Pz=Pp+Pi+Pe,X=fFail(F.m,F.v,F.p,F.h,F.e),kw=x=>fmt(x/1000,1),pc=x=>fmt(x/Pz*100),gam=Math.asin(R.sg)*180/Math.PI;
@@ -386,7 +386,7 @@ $('dImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const ar
 
 /* ---------- TARATURA (UI) ---------- */
 const kIds=[['kE','E'],['kvE','vE'],['kmE','mE'],['kC','cons'],['kvC','vC'],['kmC','mC'],['kR','roc'],['kvR','vR'],['kmR','mR']];
-function taratura(sync){if(sync)setv(kIds,K);store.set('avid-k',K);calib();
+function taratura(sync){if(sync)setv(kIds,K);store.set('avid-k',K);calib();const pm=FP.find(x=>x[0]==='Planata al minimo');if(pm){pm[1].m=Math.round(K.mE);pm[1].v=K.vE}
  const Em=1/(2*Math.sqrt((CD0+DCD[3])*k)),vbg=Math.sqrt(2*382*g/(R0*S*Math.sqrt((CD0+DCD[3])/k)))*3.6,c90=prAt(90,382,CD0)/1000*KF,c110=prAt(110,382,CD0)/1000*KF,
   roc2=(PAV-prAt(90,382,CD0))/(382*g)*196.85,shc=prAt(K.vC,K.mC,CD0)/0.7,ec=shc/(K.cons*0.74/3600*HI);
  cells('kRead',[["CD0 cellula",fmt(CD0,4)],["Efficienza max (minimo)",`1:${fmt(Em,1)} a ${fmt(vbg)} km/h`],["Trazione disponibile",`${fmt(PAV/1000,1)} kW`],["Albero a tutto gas (elica 65%)",`${fmt(PAV/650,1)} kW`],["Benzina → albero",`${fmt(ec*100,1)}% (elica 70%)`],["Consumo",`${fmt(KF,2)} L/h per kW utile`],["Modello: 382 kg a 90",`${fmt(c90,1)} L/h`],["Modello: 382 kg a 110",`${fmt(c110,1)} L/h`],["Modello: salita in due a 90",`${fmt(roc2)} ft/min`]]);

@@ -27,7 +27,7 @@ Il modello è tarato su tre misure di volo di I-A517, che si cambiano dalla sche
 
 | Misura | Valore iniziale | Cosa ne ricava il modello |
 |---|---|---|
-| Planata (verificata con Fabio) | 1:11,5 al minimo, 90 km/h, 382 kg | resistenza della cellula: CD0 ≈ 0,027 + elica al minimo 0,004 |
+| Planata (verificata con Fabio) | 1:11,5 al minimo, 90 km/h, massa sotto i 382 kg (valore iniziale 340 kg, da precisare) | resistenza della cellula: CD0 ≈ 0,027 + elica al minimo 0,004 |
 | Salita a tutto gas | 1600 ft/min, 90 km/h, 280 kg | trazione disponibile ≈ 28 kW (≈ 43 kW all'albero con elica 65%) |
 | Consumo | 14 L/h a 110 km/h, 382 kg | catena benzina → trazione: ≈ 1,5 L/h per kW utile |
 
@@ -55,3 +55,4 @@ Apri `index.html` nel browser (anche offline) o dalla pagina GitHub Pages del re
 - **2026-12-01** — Diario: «Esporta» funziona anche dentro la pagina pubblicata su Claude, tramite il salvataggio file della piattaforma. Su GitHub Pages resta il download normale.
 - **2026-12-01** — Correzione grafica su telefono: i valori delle letture vanno a capo invece di uscire dal riquadro; «Squilibrio ali» in forma breve («+0,7 kg sx»); la barra in basso con sei schede rimpicciolisce il testo e ci sta tutta, Vento compreso. Controllato a 360 px di larghezza su tutte le schede.
 - **2026-12-01** — **Ritaratura sulle misure reali.** Un pilota con lo stesso aereo ha osservato che i calcoli non tenevano conto di peso, densità (estate/inverno), elica e carburazione. Ora: (1) la resistenza viene dalla planata verificata con Fabio, 1:11,5 a motore al minimo (prima era stimata 1:8,3 dalla salita); (2) la potenza disponibile viene dalla salita misurata e scala con la densità; (3) il consumo viene da quello misurato, quindi elica e carburazione reali sono incluse; (4) nuova temperatura esterna nelle Forze, con scenari Estate 30 °C e Inverno 0 °C e lettura della densità; (5) nuova scelta motore «Al minimo» e scenario «Planata al minimo», che riproduce la misura; (6) nuovo pannello Diario → Taratura per inserire e aggiornare le misure, con il confronto modello/misure; (7) Planata: scala fino a 1:14, scenari «Misurata 1:11,5» e «Prudente 1:9». Le resistenze in crociera scendono da ~520 N a ~300 N a 110 km/h; consumi e salita restano allineati alle misure. Aggiunto un passo nella guida.
+- **2026-12-01** — Taratura: la planata 1:11,5 è stata misurata con massa inferiore a 382 kg. Il valore iniziale della massa diventa 340 kg (stima, da sostituire con quello vero); chi aveva già 382 salvato viene aggiornato una volta sola. L'effetto sul modello è piccolo: tra 280 e 382 kg il CD0 ricavato varia meno del 3%, perché 90 km/h è vicino alla velocità di miglior planata. Lo scenario «Planata al minimo» usa massa e velocità della misura inserita.
