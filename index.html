@@ -55,6 +55,12 @@ input[type=number],select{font:16px Barlow,sans-serif;min-height:44px;width:100%
 .ebar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0}.ebar span{display:block}
 .eleg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;font-size:13px;color:var(--soft)}.eleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .eq{font:600 14px ui-monospace,Menlo,monospace;background:var(--panel);border-radius:8px;padding:8px;margin:6px 0;overflow-wrap:anywhere}
+.dlist{display:grid;gap:10px;margin-top:14px}
+.dcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.dcard h3{margin:0 0 4px;font-size:16px}.dcard .meta{color:var(--soft);font-size:14px;margin:0 0 6px}
+.dcard .sum{font-size:14px;margin:0 0 6px;line-height:1.4}.dcard .nt{white-space:pre-wrap;margin:0 0 8px;font-size:15px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}textarea{font:16px Barlow,sans-serif;width:100%;min-height:90px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=datetime-local]{font:16px Barlow,sans-serif;min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .info{margin-top:18px;font-size:15px;color:var(--soft);max-width:80ch}
 .info b{color:var(--ink)}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -115,10 +121,12 @@ nav a[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--L)}
 <section class="view" id="v-carburante">
   <p class="find" id="cFind"></p>
   <div class="main">
-    <div class="figbox" id="cFig"><div class="fig"><svg id="cSv" role="img" aria-label="Serbatoi e carburante"></svg></div><div class="cap">Serbatoi alari 35 + 35 L e riserva 3 L. Livelli indicativi: la riserva è piena per prima, il resto è diviso tra le due ali.</div></div>
+    <div class="figbox" id="cFig"><div class="fig"><svg id="cSv" role="img" aria-label="Serbatoi e carburante"></svg></div><div class="cap">Trascina il livello dentro ogni serbatoio per cambiarlo. Ali 35 + 35 L, riserva 3 L.</div></div>
     <div class="ctl">
       <div class="presets" id="cPre"></div>
-      <div class="f"><label for="cf">Carburante a bordo <b id="cfv"></b></label><input type="range" id="cf" min="0" max="73" step="1"></div>
+      <div class="f"><label for="cl">Ala sinistra <b id="clv"></b></label><input type="range" id="cl" min="0" max="35" step="0.5"></div>
+      <div class="f"><label for="cr">Ala destra <b id="crv"></b></label><input type="range" id="cr" min="0" max="35" step="0.5"></div>
+      <div class="f"><label for="ch">Riserva <b id="chv"></b></label><input type="range" id="ch" min="0" max="3" step="0.5"></div>
       <div class="f"><label for="cc">Consumo <b id="ccv"></b></label><input type="range" id="cc" min="8" max="20" step="0.5"></div>
       <div class="two"><div class="f"><label for="ct">Durata volo (min)</label><input type="number" id="ct" min="0" max="300" step="5" inputmode="numeric"></div><div class="f"><label for="ca">Alternato (min)</label><input type="number" id="ca" min="0" max="90" step="5" inputmode="numeric"></div></div>
       <div class="read" id="cRead"></div><div class="warn" id="cWarn"></div>
@@ -154,11 +162,25 @@ nav a[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--L)}
   <p class="info"><b>Modello:</b> frontale = V·cos(α), traverso = V·sin(α), con α tra vento e prua pista. Riferimento personale: primo solista sull'Avid con ~20 km/h al traverso. Il limite dimostrato del tipo non è nei dati verificati: non lo invento.</p>
 </section>
 
+<section class="view" id="v-diario">
+  <p class="find" id="dFind"></p>
+  <div class="ctl">
+    <div class="f"><label>Impostazioni attuali</label><p class="sum" id="dNow" style="margin:0"></p></div>
+    <div class="two"><div class="f"><label for="dTs">Data e ora</label><input type="datetime-local" id="dTs"></div><div class="f"><label for="dOre">Contaore di bordo (h)</label><input type="number" id="dOre" min="0" max="9999" step="0.1" inputmode="decimal"></div></div>
+    <div class="f"><label for="dNote">Note</label><textarea id="dNote" placeholder="Meteo, pista, chi vola con te, cosa vuoi provare…"></textarea></div>
+    <div class="row2"><button class="btn" id="dSave" style="background:var(--L);color:#fff;border-color:var(--L)">Salva nel diario</button><button class="btn" id="dExp">Esporta</button><label class="btn" style="display:inline-flex;align-items:center">Importa<input type="file" id="dImp" accept="application/json,.json" hidden></label></div>
+    <div class="warn" id="dWarn"></div>
+  </div>
+  <div class="dlist" id="dList"></div>
+  <p class="info"><b>Come funziona:</b> la voce salva carburante per serbatoio, peso, vento, planata e configurazione delle forze. Le forze usano il peso al decollo calcolato. «Carica» rimette tutto com'era e apre le Forze, così prima di partire simuli il volo con i dati reali. Il diario resta su questo telefono: usa «Esporta» per farne una copia o spostarlo su un altro dispositivo.</p>
+</section>
+
 <nav id="nav" aria-label="Modelli">
   <a href="#forze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v8M12 11v10M4 12h6M14 12h6"/></svg>Forze</a>
   <a href="#planata"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13" cy="12" r="8"/><circle cx="10" cy="12" r="1.5" fill="currentColor"/></svg>Planata</a>
   <a href="#carburante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="10" height="16" rx="2"/><path d="M5 12h10M15 8l4 3v7"/></svg>Carburante</a>
   <a href="#peso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8h12l2 12H4z"/><circle cx="12" cy="5" r="2"/></svg>Peso</a>
+  <a href="#diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M10 8h5M10 12h5"/></svg>Diario</a>
   <a href="#vento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h12a3 3 0 1 0-3-3M3 15h16a3 3 0 1 1-3 3"/></svg>Vento</a>
 </nav>
 <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tipT"><div id="hole"></div><div id="tip"><h3 id="tipT"></h3><p id="tipP"></p><div class="row"><button class="btn" id="tPrev">Indietro</button><button class="btn" id="tNext">Avanti</button><button class="btn" id="tEnd">Chiudi</button></div></div></div>
@@ -264,22 +286,32 @@ function planata(sync){if(sync)setv(gIds,G);store.set('avid-g',G);
 pre('gPre',[["Circuito 1500 ft",{h:1500}],["Salita 500 ft",{h:500}],["Crociera 3000 ft",{h:3000}],["Montagna 8000 ft",{h:8000}]],G,planata);bind(gIds,G,planata);
 
 /* ---------- CARBURANTE ---------- */
-const C=store.get('avid-c',{f:60,c:14,t:90,a:20});const cIds=[['cf','f'],['cc','c'],['ct','t'],['ca','a']];
-function carburante(sync){if(sync)setv(cIds,C);store.set('avid-c',C);
- const usable=Math.max(0,C.f-1),trip=C.c*C.t/60,alt=C.c*C.a/60,res=C.c*0.5,need=trip+alt+res+1,end=usable/C.c*60,left=C.f-trip;
- $('cfv').textContent=`${fmt(C.f)} L`;$('ccv').textContent=`${fmt(C.c,1)} L/h`;
- $('cFind').textContent=`Con ${fmt(C.f)} L a ${fmt(C.c,1)} L/h hai ${Math.floor(end/60)} h ${fmt(end%60)} min di autonomia; per ${C.t} min di volo + ${C.a} min di alternato + 30 min di riserva servono ${fmt(need,1)} L.`;
- cells('cRead',[["Autonomia utile",`${Math.floor(end/60)} h ${fmt(end%60)}'`],["Necessari",`${fmt(need,1)} L`],["Restano all'arrivo",`${fmt(left,1)} L`],["Peso carburante",`${fmt(C.f*RHOF,1)} kg`],["Spia riserva dopo",`${fmt(Math.max(0,(C.f-3)/C.c*60))} min`],["Margine sulla regola",`${fmt(C.f-need,1)} L`]]);
- warn('cWarn',C.f<need,C.f<need?`Mancano ${fmt(need-C.f,1)} L per rispettare volo + alternato + 30 min.`:`Regola rispettata con ${fmt(C.f-need,1)} L in più.`);
+const C=store.get('avid-c',{l:28.5,r:28.5,h:3,c:14,t:90,a:20});
+if(C.l==null){const f=C.f??60,h=Math.min(3,f),w=Math.min(35,Math.max(0,(f-h)/2));C.l=w;C.r=w;C.h=h;delete C.f}
+const cIds=[['cl','l'],['cr','r'],['ch','h'],['cc','c'],['ct','t'],['ca','a']];
+const fTot=()=>C.l+C.r+C.h;
+function setFuel(tot){tot=Math.max(0,Math.min(73,tot));C.h=Math.min(3,tot);C.l=C.r=Math.min(35,Math.round((tot-C.h)/2*2)/2)}
+function carburante(sync){if(sync)setv(cIds,C);store.set('avid-c',C);const F0=fTot();P.f=Math.round(F0*10)/10;store.set('avid-p',P);
+ const usable=Math.max(0,F0-1),trip=C.c*C.t/60,alt=C.c*C.a/60,res=C.c*0.5,need=trip+alt+res+1,end=usable/C.c*60,left=F0-trip,imb=C.l-C.r;
+ $('clv').textContent=`${fmt(C.l,1)} L`;$('crv').textContent=`${fmt(C.r,1)} L`;$('chv').textContent=`${fmt(C.h,1)} L`;$('ccv').textContent=`${fmt(C.c,1)} L/h`;
+ $('cFind').textContent=`Con ${fmt(F0,1)} L (sx ${fmt(C.l,1)} · dx ${fmt(C.r,1)} · riserva ${fmt(C.h,1)}) a ${fmt(C.c,1)} L/h hai ${Math.floor(end/60)} h ${fmt(end%60)} min di autonomia; per ${C.t} min di volo + ${C.a} min di alternato + 30 min di riserva servono ${fmt(need,1)} L.`;
+ cells('cRead',[["Totale a bordo",`${fmt(F0,1)} L`],["Autonomia utile",`${Math.floor(end/60)} h ${fmt(end%60)}'`],["Necessari",`${fmt(need,1)} L`],["Restano all'arrivo",`${fmt(left,1)} L`],["Peso carburante",`${fmt(F0*RHOF,1)} kg`],["Squilibrio ali",Math.abs(imb)<0.5?'bilanciate':`${fmt(Math.abs(imb)*RHOF,1)} kg più pesante la ${imb>0?'sinistra':'destra'}`],["Spia riserva dopo",`${fmt(Math.max(0,(F0-3)/C.c*60))} min`],["Margine sulla regola",`${fmt(F0-need,1)} L`]]);
+ const msg=[];if(F0<need)msg.push(`Mancano ${fmt(need-F0,1)} L per rispettare volo + alternato + 30 min.`);if(Math.abs(imb)>=8)msg.push(`Ali sbilanciate di ${fmt(Math.abs(imb),1)} L (${fmt(Math.abs(imb)*RHOF,1)} kg): l'ala ${imb>0?'sinistra':'destra'} tende a scendere, serve alettone contrario.`);
+ warn('cWarn',msg.length>0,msg.length?msg.join(' '):`Regola rispettata con ${fmt(F0-need,1)} L in più.`);
  const s=$('cSv');if(!s.clientWidth)return;const {sc,ox,oy,fs}=svgFit(s,600,320);
- let lft=Math.min(35,(C.f>3?(C.f-3)/2:0)),rgt=lft,hdr=Math.min(3,C.f);
- const tank=(x,y,w,h,cap,lv,lab)=>{const fh=h*lv/cap;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><rect x="${x+3}" y="${y+h-fh}" width="${w-6}" height="${Math.max(0,fh-3)}" rx="7" fill="#f0a500" opacity=".85"/>${txt(x+w/2,y+h+24,lab,'var(--ink)','middle')}${txt(x+w/2,y-10,`${fmt(lv,1)} / ${cap} L`,'var(--ink)','middle')}`};
- s.innerHTML=`<g transform="translate(${ox},${oy}) scale(${sc})" style="font-size:${fs}px">${tank(30,50,170,200,35,lft,'Ala sinistra')}${tank(400,50,170,200,35,rgt,'Ala destra')}${tank(255,150,90,100,3,hdr,'Riserva')}<path d="M200,150 C230,150 240,170 255,180 M400,150 C370,150 360,170 345,180" fill="none" stroke="var(--ink)" stroke-width="3"/></g>`}
-pre('cPre',[["Pieno 73 L",{f:73}],["In due 60 L",{f:60}],["Giro locale",{t:45,a:15}],["Lento 10 L/h",{c:10}],["Crociera 14 L/h",{c:14}]],C,carburante);bind(cIds,C,carburante);
+ const tank=(k,x,y,w,h,cap,lv,lab)=>{const fh=h*lv/cap;return `<g class="tk" data-k="${k}" data-y="${y}" data-h="${h}" data-c="${cap}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><rect x="${x+3}" y="${y+h-fh}" width="${w-6}" height="${Math.max(0,fh-3)}" rx="7" fill="#f0a500" opacity=".85"/><line x1="${x+10}" y1="${y+h-fh}" x2="${x+w-10}" y2="${y+h-fh}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><rect x="${x}" y="${y-30}" width="${w}" height="${h+40}" fill="transparent" style="touch-action:none;cursor:ns-resize"/></g>${txt(x+w/2,y+h+24,lab,'var(--ink)','middle')}${txt(x+w/2,y-10,`${fmt(lv,1)} / ${cap} L`,'var(--ink)','middle')}`};
+ s.innerHTML=`<g id="cG" transform="translate(${ox},${oy}) scale(${sc})" style="font-size:${fs}px">${tank('l',30,50,170,200,35,C.l,'Ala sinistra')}${tank('r',400,50,170,200,35,C.r,'Ala destra')}${tank('h',255,150,90,100,3,C.h,'Riserva')}<path d="M200,150 C230,150 240,170 255,180 M400,150 C370,150 360,170 345,180" fill="none" stroke="var(--ink)" stroke-width="3"/></g>`}
+(()=>{const s=$('cSv');let drag=null;
+ const upd=e=>{const g=$('cG');if(!g||!drag)return;const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(g.getScreenCTM().inverse()),y=+drag.dataset.y,h=+drag.dataset.h,cap=+drag.dataset.c;
+  const v=Math.round(Math.max(0,Math.min(cap,cap*(y+h-p.y)/h))*2)/2;if(C[drag.dataset.k]!==v){C[drag.dataset.k]=v;carburante(true)}};
+ s.addEventListener('pointerdown',e=>{const t=e.target.closest('.tk');if(!t)return;e.preventDefault();drag=$('cG').querySelector(`.tk[data-k="${t.dataset.k}"]`);s.setPointerCapture(e.pointerId);upd(e)});
+ s.addEventListener('pointermove',e=>{if(drag){drag=$('cG').querySelector(`.tk[data-k="${drag.dataset.k}"]`);upd(e)}});
+ const stop=()=>{drag=null};s.addEventListener('pointerup',stop);s.addEventListener('pointercancel',stop)})();
+pre('cPre',[["Pieno 73 L",{l:35,r:35,h:3}],["In due 60 L",{l:28.5,r:28.5,h:3}],["Giro locale",{t:45,a:15}],["Lento 10 L/h",{c:10}],["Crociera 14 L/h",{c:14}]],C,carburante);bind(cIds,C,carburante);
 
 /* ---------- PESO ---------- */
 const P=store.get('avid-p',{p:85,q:80,b:5,f:40});const pIds=[['pp','p'],['pq','q'],['pb','b'],['pf','f']];
-function peso(sync){if(sync)setv(pIds,P);store.set('avid-p',P);
+function peso(sync){if(sync){P.f=Math.round(fTot()*10)/10;setv(pIds,P)}store.set('avid-p',P);
  const fuelkg=P.f*RHOF,tot=EMPTY+P.p+P.q+P.b+fuelkg,mar=MTOW-tot,maxF=Math.max(0,Math.min(73,(MTOW-EMPTY-P.p-P.q-P.b)/RHOF));
  $('pFind').textContent=mar>=0?`Al decollo pesi ${fmt(tot,1)} kg: ${fmt(mar,1)} kg sotto il massimo. Puoi caricare fino a ${fmt(maxF)} L.`:`Al decollo pesi ${fmt(tot,1)} kg: ${fmt(-mar,1)} kg OLTRE il massimo di 382 kg.`;
  cells('pRead',[["Peso al decollo",`${fmt(tot,1)} kg`],["Margine",`${fmt(mar,1)} kg`],["Carburante max",`${fmt(maxF)} L`],["Carico alare",`${fmt(tot/S,1)} kg/m²`],["Stallo stimato",`${fmt(Math.sqrt(2*tot*g/(1.2*S*CLmax))*3.6)} km/h`],["Peso/potenza",`${fmt(tot/48,1)} kg/kW`]]);
@@ -288,7 +320,7 @@ function peso(sync){if(sync)setv(pIds,P);store.set('avid-p',P);
  let x=x0,bars='',labs='',i=0;for(const [n,v,c] of parts){const bw=v/max*w;bars+=`<rect x="${x}" y="105" width="${bw}" height="70" fill="${c}"/>`;labs+=`<rect x="${x0+(i%2)*280}" y="${206+Math.floor(i/2)*30}" width="14" height="14" fill="${c}"/>`+txt(x0+(i%2)*280+22,219+Math.floor(i/2)*30,`${n} ${fmt(v,v%1?1:0)} kg`);i++;x+=bw}
  const mx=x0+MTOW/max*w;
  s.innerHTML=`<g transform="translate(${ox},${oy}) scale(${sc})" style="font-size:${fs}px">${bars}${labs}<line x1="${mx}" y1="70" x2="${mx}" y2="190" stroke="var(--D)" stroke-width="3" stroke-dasharray="6 4"/>${txt(mx,92,'Max 382','var(--D)','end')}${txt(x0,40,`Totale ${fmt(tot,1)} kg`,'var(--ink)')}</g>`}
-bind(pIds,P,peso);
+bind(pIds,P,peso);$('pf').addEventListener('input',()=>{const v=parseFloat($('pf').value);if(!isNaN(v)){setFuel(v);store.set('avid-c',C)}});
 
 /* ---------- VENTO ---------- */
 const V=store.get('avid-v',{r:18,d:270,s:15,g:0});const vIds=[['vr','r'],['vd','d'],['vs','s'],['vg','g']];
@@ -304,14 +336,39 @@ function vento(sync){if(sync)setv(vIds,V);store.set('avid-v',V);
  s.innerHTML=`<g transform="translate(${ox},${oy}) scale(${sc})" style="font-size:${fs}px"><g transform="rotate(${ends[best]},${cx},${cy})"><rect x="${cx-22}" y="${cy-170}" width="44" height="340" fill="color-mix(in srgb,var(--T) 35%,var(--sky))" stroke="var(--ink)" stroke-width="2"/></g>${txt(cx-Math.sin(hd)*195,cy+Math.cos(hd)*195+5,'pista '+names[best],'var(--ink)','middle')}${V.s>0?arrow(wx,wy,cx+Math.sin(wr)*40,cy-Math.cos(wr)*40,'var(--L)',5)+txt(wx,wy-10,`${V.s} km/h`,'var(--L)','middle'):''}${txt(16,24,'N ↑','var(--ink)')}</g>`}
 bind(vIds,V,vento);
 
+/* ---------- DIARIO ---------- */
+const D=store.get('avid-d',[]);
+const toLocal=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,16)};
+const tkoff=()=>EMPTY+P.p+P.q+P.b+fTot()*RHOF;
+function sumTxt(e){const f=e.C.l+e.C.r+e.C.h,w=EMPTY+e.P.p+e.P.q+e.P.b+f*RHOF;
+ return `Carburante ${fmt(f,1)} L (sx ${fmt(e.C.l,1)} · dx ${fmt(e.C.r,1)} · ris. ${fmt(e.C.h,1)}) a ${fmt(e.C.c,1)} L/h · volo ${e.C.t}' + alt. ${e.C.a}'<br>Peso al decollo ${fmt(w,1)} kg (pilota ${e.P.p}, passeggero ${e.P.q}, bagaglio ${e.P.b})<br>Vento ${fmt(e.V.d)}°/${e.V.s} km/h · Forze ${e.F.v} km/h${e.F.p?`, virata ${e.F.p}°`:''}${e.F.e?', motore spento':''}, ${fmt(e.F.h)} ft`}
+function snap(){const m=Math.round(Math.max(230,Math.min(382,tkoff())));return{F:{...F,m},G:{...G},C:{...C},P:{...P},V:{...V}}}
+function diario(sync){const last=D[0];
+ if(sync){$('dTs').value=toLocal(new Date());if(last&&!$('dOre').value)$('dOre').value=last.ore??''}
+ const n=snap(),w=tkoff();$('dNow').innerHTML=sumTxt(n);
+ const first=D[D.length-1];$('dFind').textContent=D.length?`${D.length} voci nel diario. Ultimo contaore ${fmt(last.ore,1)} h${D.length>1&&first.ore!=null?`, ${fmt(last.ore-first.ore,1)} h dalla prima voce`:''}. Ora a bordo: ${fmt(fTot(),1)} L e ${fmt(w,1)} kg al decollo.`:`Diario vuoto. Imposta carburante, peso e vento nelle altre schede, poi salva qui con il contaore e le note.`;
+ warn('dWarn',w>MTOW,w>MTOW?`Attenzione: ${fmt(w,1)} kg al decollo, oltre i 382 kg.`:'Le impostazioni attuali sono pronte da salvare.');
+ $('dList').innerHTML=D.map((e,i)=>{const prev=D[i+1],dh=prev&&e.ore!=null&&prev.ore!=null?e.ore-prev.ore:null;
+  return `<article class="dcard"><h3>${new Date(e.ts).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'})}</h3><p class="meta">Contaore ${e.ore!=null?fmt(e.ore,1)+' h':'—'}${dh!=null?` · +${fmt(dh,1)} h dalla voce precedente`:''}</p><p class="sum">${sumTxt(e)}</p>${e.note?`<p class="nt">${esc(e.note)}</p>`:''}<div class="row2"><button class="btn" data-a="load" data-i="${i}">Carica e simula</button><button class="btn" data-a="del" data-i="${i}">Elimina</button></div></article>`}).join('')}
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dSave=()=>{store.set('avid-d',D);diario(false)};
+$('dSave').onclick=()=>{const o=parseFloat($('dOre').value),ts=$('dTs').value?new Date($('dTs').value).toISOString():new Date().toISOString();
+ if(D[0]&&!isNaN(o)&&D[0].ore!=null&&o<D[0].ore&&!confirm(`Il contaore (${fmt(o,1)} h) è inferiore all'ultima voce (${fmt(D[0].ore,1)} h). Salvo lo stesso?`))return;
+ D.unshift({ts,ore:isNaN(o)?null:o,note:$('dNote').value.trim(),...snap()});D.sort((a,b)=>b.ts.localeCompare(a.ts));$('dNote').value='';dSave()};
+$('dList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,en=D[i];
+ if(b.dataset.a==='del'){if(confirm('Eliminare questa voce del diario?')){D.splice(i,1);dSave()}return}
+ Object.assign(F,en.F);Object.assign(G,en.G);Object.assign(C,en.C);Object.assign(P,en.P);Object.assign(V,en.V);store.set('avid-g',G);store.set('avid-c',C);store.set('avid-p',P);store.set('avid-v',V);location.hash='#forze'});
+$('dExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download=`diario-avid-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('dImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;let n=0;for(const x of arr)if(x&&x.ts&&x.C&&!D.some(d=>d.ts===x.ts&&d.ore===x.ore&&d.note===x.note)){D.push(x);n++}D.sort((a,b)=>b.ts.localeCompare(a.ts));dSave();warn('dWarn',0,`Importate ${n} voci.`)}catch(err){warn('dWarn',1,'File non valido: serve un diario esportato da questa pagina.')}e.target.value=''};
+
 /* ---------- NAVIGAZIONE ---------- */
-const views={forze,planata,carburante,peso,vento};
+const views={forze,planata,carburante,peso,diario,vento};
 function route(){let h=location.hash.slice(1);if(!views[h])h='forze';for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id==='v-'+h);for(const a of document.querySelectorAll('nav a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false');views[h](true)}
 addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>{const h=location.hash.slice(1);(views[h]||forze)(false);if($('tour').classList.contains('on'))place()});ro.observe(document.body);
-const steps=[{el:'nav',t:'Cinque modelli',p:'Dalla barra in basso passi tra forze in volo, planata, carburante, peso al decollo e vento in pista.'},{el:'fWhy',t:'Perché vola',p:'Sotto i pulsanti delle configurazioni trovi la spiegazione: quali forze agiscono e dove va l\'energia della benzina, dal motore all\'elica fino alla resistenza, con l\'equazione e la barra di ripartizione. Con «Motore piantato» vedi la planata e cosa sparisce quando il motore si ferma: effetto P, scia dell\'elica, coppia.'},{el:'fFig',t:'Il disegno',p:'Ogni modello ha un disegno che cambia mentre muovi i comandi.'},{el:'fPre',t:'Scenari rapidi',p:'Un tocco carica una situazione tipica del tuo Avid.'},{el:'fRead',t:'Letture e avvisi',p:'I numeri chiave e un avviso in verde o rosso. Le tue impostazioni di planata, carburante, peso e vento restano salvate su questo telefono.'},{el:'tourBtn',t:'Guida',p:'Riapri questa guida quando vuoi. In fondo a ogni scheda trovi formule, dati e ipotesi.'}];
+const steps=[{el:'nav',t:'Sei schede',p:'Dalla barra in basso passi tra forze in volo, planata, carburante, peso al decollo, diario e vento in pista.'},{el:'fWhy',t:'Perché vola',p:'Sotto i pulsanti delle configurazioni trovi la spiegazione: quali forze agiscono e dove va l\'energia della benzina, dal motore all\'elica fino alla resistenza, con l\'equazione e la barra di ripartizione. Con «Motore piantato» vedi la planata e cosa sparisce quando il motore si ferma: effetto P, scia dell\'elica, coppia.'},{el:'fFig',t:'Il disegno',p:'Ogni modello ha un disegno che cambia mentre muovi i comandi.'},{el:'fPre',t:'Scenari rapidi',p:'Un tocco carica una situazione tipica del tuo Avid.'},{el:'fRead',t:'Letture e avvisi',p:'I numeri chiave e un avviso in verde o rosso. Le tue impostazioni di planata, carburante, peso e vento restano salvate su questo telefono.'},{el:'cFig',v:'carburante',t:'Serbatoi da trascinare',p:'Tocca dentro un serbatoio e trascina il livello su o giù: ala sinistra, ala destra e riserva si regolano una per una, di mezzo litro in mezzo litro. Il totale passa anche alla scheda Peso.'},{el:'dSave',v:'diario',t:'Diario',p:'Prima di partire salva qui le impostazioni con le ore lette sul contaore di bordo e le note. «Carica e simula» rimette tutto com\'era e apre le Forze con il peso reale.'},{el:'tourBtn',t:'Guida',p:'Riapri questa guida quando vuoi. In fondo a ogni scheda trovi formule, dati e ipotesi.'}];
 let ts=0;
-function place(){const s=steps[ts],el=$(s.el);el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect(),hh=Math.min(r.height,innerHeight*.55),p=6;Object.assign($('hole').style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:hh+2*p+'px'});$('tipT').textContent=`${ts+1}/${steps.length} · ${s.t}`;$('tipP').textContent=s.p;const tw=Math.min(340,innerWidth-32);let x=Math.min(Math.max(16,r.left),innerWidth-tw-16),y=r.top+hh+18;if(y+200>innerHeight)y=Math.max(16,r.top-210);$('tip').style.left=x+'px';$('tip').style.top=y+'px';$('tPrev').disabled=ts===0;$('tNext').textContent=ts===steps.length-1?'Fine':'Avanti'}
+function place(){const s=steps[ts],want=s.v||'forze';if(location.hash.slice(1)!==want){history.replaceState(null,'','#'+want);route()}const el=$(s.el);el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect(),hh=Math.min(r.height,innerHeight*.55),p=6;Object.assign($('hole').style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:hh+2*p+'px'});$('tipT').textContent=`${ts+1}/${steps.length} · ${s.t}`;$('tipP').textContent=s.p;const tw=Math.min(340,innerWidth-32);let x=Math.min(Math.max(16,r.left),innerWidth-tw-16),y=r.top+hh+18;if(y+200>innerHeight)y=Math.max(16,r.top-210);$('tip').style.left=x+'px';$('tip').style.top=y+'px';$('tPrev').disabled=ts===0;$('tNext').textContent=ts===steps.length-1?'Fine':'Avanti'}
 function start(){location.hash='#forze';route();ts=0;$('tour').classList.add('on');place();$('tNext').focus()}
 function end(){$('tour').classList.remove('on');store.set('avid-tour',1)}
 $('tourBtn').onclick=start;$('tEnd').onclick=end;$('tPrev').onclick=()=>{if(ts>0){ts--;place()}};$('tNext').onclick=()=>{if(ts<steps.length-1){ts++;place()}else end()};
