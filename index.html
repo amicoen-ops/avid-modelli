@@ -50,6 +50,11 @@ input[type=number],select{font:16px Barlow,sans-serif;min-height:44px;width:100%
 .r b{font:700 22px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .warn{margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:500;background:color-mix(in srgb,var(--T) 15%,var(--bg))}
 .warn.bad{background:color-mix(in srgb,var(--D) 18%,var(--bg))}
+.why{margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:15px;line-height:1.45}
+.why h3{margin:0 0 6px;font-size:16px}.why p{margin:0 0 8px}
+.ebar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0}.ebar span{display:block}
+.eleg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;font-size:13px;color:var(--soft)}.eleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.eq{font:600 14px ui-monospace,Menlo,monospace;background:var(--panel);border-radius:8px;padding:8px;margin:6px 0;overflow-wrap:anywhere}
 .info{margin-top:18px;font-size:15px;color:var(--soft);max-width:80ch}
 .info b{color:var(--ink)}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -79,6 +84,7 @@ nav a[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--L)}
     <div class="figbox" id="fFig"><div class="fig"><svg id="fSv" role="img" aria-label="Profilo dell'Avid con le quattro forze"></svg></div><div class="cap">Sagoma reale di I-A517. Portanza (blu), peso (bruno), trazione (verde), resistenza (rosso); T e D disegnate ×8.</div></div>
     <div class="ctl">
       <div class="presets" id="fPre"></div>
+      <div class="why" id="fWhy"></div>
       <div class="f"><label for="fm">Massa <b id="fmv"></b></label><input type="range" id="fm" min="230" max="382" step="1"></div>
       <div class="f"><label for="fv">Velocità indicata <b id="fvv"></b></label><input type="range" id="fv" min="45" max="169" step="1"></div>
       <div class="f"><label for="fp">Inclinazione in virata <b id="fpv"></b></label><input type="range" id="fp" min="0" max="60" step="1"></div>
@@ -178,16 +184,37 @@ const FRONT='data:image/webp;base64,UklGRoZaAABXRUJQVlA4WAoAAAAQAAAAuwIAtwAAQUxQ
 /* ---------- FORZE ---------- */
 const F={m:382,v:110,p:0,h:740};const fIds=[['fm','m'],['fv','v'],['fp','p'],['fh','h']];
 function fCalc(m,vk,phi,h){const r=rho(h),V=vk/3.6,W=m*g,n=1/Math.cos(phi*Math.PI/180),L=n*W,q=.5*r*V*V,CL=L/(q*S),D=(CD0+k*CL*CL)*q*S,Pr=D*V,sh=Pr/0.7,lh=sh/1000*0.425/0.74,roc=(PW*0.65*r/1.225-Pr)/W*196.85,Vs=Math.sqrt(2*W*n/(r*S*CLmax))*3.6;return{W,n,L,CL,D,sh,lh,roc,Vs}}
+const FP=[["Crociera 110",{m:382,v:110,p:0,h:740}],["Salita solo",{m:280,v:90,p:0,h:740}],["Avvicinamento",{m:382,v:90,p:0,h:740}],["Virata 45°",{m:382,v:100,p:45,h:740}],["Montagna 8000 ft",{m:300,v:100,p:0,h:8000}]];
+const HI=43.5e6; /* potere calorifico inferiore benzina, J/kg */
+const WHY={
+"Crociera 110":"In crociera si va veloci e l'ala lavora con poco CL: quasi tutta la resistenza è parassita (attrito dell'aria su tela, montanti, carrello, motore scoperto), che cresce col quadrato della velocità. Per questo oltre i 100 km/h il consumo sale in fretta.",
+"Salita solo":"Da solo pesi meno: serve meno portanza, quindi meno resistenza indotta. La potenza che il motore ha in più rispetto al volo livellato non si perde: diventa quota, cioè energia potenziale m·g·h.",
+"Avvicinamento":"Lento e pesante, l'ala deve lavorare con CL alto: cresce la resistenza indotta, i vortici d'estremità che sono il prezzo della portanza. Si consuma poco perché si va piano, ma il margine sullo stallo si riduce.",
+"Virata 45°":"In virata la portanza si inclina: solo la parte verticale regge il peso, l'altra fa curvare. L'ala deve produrre n volte il peso, la resistenza indotta cresce con n² e serve più motore per non perdere quota.",
+"Montagna 8000 ft":"In quota l'aria è meno densa: alla stessa velocità l'ala deve lavorare con CL più alto e il Rotax aspirato respira meno ossigeno, quindi rende meno potenza. Il margine di salita si assottiglia."};
+function fWhy(R){const r=rho(F.h),V=F.v/3.6,q=.5*r*V*V,Dp=CD0*q*S,Di=R.D-Dp,Pp=Dp*V,Pi=Di*V,Pu=Pp+Pi,Psh=R.sh,Pe=Psh-Pu,Pc=R.lh*0.74/3600*HI,Q=Pc-Psh,em=Psh/Pc,Pav=PW*0.65*r/1.225,sur=Pav-Pu;
+ const kw=x=>fmt(x/1000,1),pc=x=>fmt(x/Pc*100),hit=FP.find(([n,o])=>o.m===F.m&&o.v===F.v&&o.p===F.p&&o.h===F.h);
+ let intro=hit?WHY[hit[0]]:[F.p>=20?`In virata a ${F.p}° l'ala deve portare ${fmt(R.n,2)} volte il peso.`:'',F.h>=4000?`A ${fmt(F.h)} ft l'aria ha il ${fmt((1-r/1.225)*100)}% di densità in meno: il motore rende meno.`:'',Pi>Pp?'A questa velocità domina la resistenza indotta (vortici della portanza): sei dalla parte lenta della curva.':'A questa velocità domina la resistenza parassita (attrito e forma): andare più forte costa molto carburante.'].filter(Boolean).join(' ');
+ const seg=[[Q,'#f0a500','Calore motore'],[Pe,'#8a97a3','Perdite elica'],[Pp,'var(--D)','Resistenza parassita'],[Pi,'#8e5bd6','Resistenza indotta']];
+ $('fWhy').innerHTML=`<h3>Perché vola${hit?` · ${hit[0]}`:''}</h3><p>${intro}</p>
+<p><b>Le forze.</b> L'ala spinge aria verso il basso e ne riceve ${fmt(R.L)} N ${kg(R.L)} verso l'alto, ${R.n>1.01?`${fmt(R.n,2)} volte il peso`:'quanto il peso'}, usando CL ${fmt(R.CL,2)} (il ${fmt(R.CL/CLmax*100)}% del massimo). Il prezzo è una resistenza di ${fmt(R.D)} N ${kg(R.D)} che l'elica deve vincere con la stessa trazione.</p>
+<p><b>L'energia.</b> Il Rotax brucia ${fmt(R.lh,1)} L/h di benzina, cioè ${kw(Pc)} kW di energia chimica. Con un rendimento di circa ${fmt(em*100)}% ne arrivano ${kw(Psh)} kW meccanici all'albero; gli altri ${kw(Q)} kW diventano calore (scarico, radiatore, attriti interni). L'elica, al 70%, trasforma ${kw(Pu)} kW in trazione utile (T·V) e ne perde ${kw(Pe)} kW in vortici e attrito delle pale. La trazione utile pareggia la resistenza: ${kw(Pp)} kW per l'attrito e la forma, ${kw(Pi)} kW per i vortici della portanza. Alla fine tutta l'energia finisce in calore nell'aria.</p>
+<div class="eq">${kw(Pc)} kW chimici = ${kw(Q)} calore + ${kw(Pe)} elica + ${kw(Pp)} parassita + ${kw(Pi)} indotta</div>
+<div class="eq">ṁ·Hi = Q + (1−ηe)·P<sub>albero</sub> + D<sub>par</sub>·V + D<sub>ind</sub>·V</div>
+<div class="ebar" role="img" aria-label="Ripartizione dell'energia">${seg.map(([v,c])=>`<span style="flex:${Math.max(v,0)};background:${c}"></span>`).join('')}</div>
+<div class="eleg">${seg.map(([v,c,l])=>`<span><i style="background:${c}"></i>${l} ${pc(v)}%</span>`).join('')}</div>
+<p style="margin:8px 0 0"><b>La riserva.</b> ${sur>0?`A tutto gas l'elica darebbe ${kw(Pav)} kW utili: i ${kw(sur)} kW in più sollevano ${F.m} kg a ${fmt(R.roc)} ft/min (m·g·Vz = potenza in più).`:`Anche a tutto gas l'elica dà solo ${kw(Pav)} kW utili: mancano ${kw(-sur)} kW, quindi si scende.`}</p>`}
 function forze(sync){if(sync)setv(fIds,F);const R=fCalc(F.m,F.v,F.p,F.h);
  $('fmv').textContent=`${F.m} kg`;$('fvv').textContent=`${F.v} km/h`;$('fpv').textContent=F.p?`${F.p}°`:'livellato';$('fhv').textContent=`${fmt(F.h)} ft`;
  $('fFind').textContent=`A ${F.v} km/h e ${F.m} kg l'ala porta ${fmt(R.L/1000,2)} kN ${kg(R.L)} e il Rotax vince ${fmt(R.D)} N ${kg(R.D)} di resistenza: ${fmt(R.sh/1000,1)} kW all'albero, circa ${fmt(R.lh)} L/h.`;
+ fWhy(R);
  cells('fRead',[["Portanza",`${fmt(R.L)} N ${kg(R.L)}`],["Resistenza",`${fmt(R.D)} N ${kg(R.D)}`],["CL / CLmax",`${fmt(R.CL,2)} / ${fmt(CLmax,2)}`],["Fattore di carico",`${fmt(R.n,2)} g`],["Stallo qui",`${fmt(R.Vs)} km/h`],["Potenza albero",`${fmt(R.sh/1000,1)} kW`],["Consumo stimato",`${fmt(R.lh,1)} L/h`],["Salita possibile",R.roc>0?`${fmt(R.roc)} ft/min`:'no']]);
  const mar=F.v/R.Vs;if(R.CL>=CLmax)warn('fWarn',1,'Stallo: l\'ala non genera la portanza richiesta.');else if(mar<1.3)warn('fWarn',1,`Margine sullo stallo basso: ×${fmt(mar,2)} (consigliato ≥ 1,3).`);else if(R.sh>PW)warn('fWarn',1,`Servirebbero ${fmt(R.sh/1000)} kW: oltre i 48 kW del 582.`);else warn('fWarn',0,`Sostenibile: margine stallo ×${fmt(mar,2)}, motore al ${fmt(R.sh/PW*100)}%.`);
  const s=$('fSv');if(!s.clientWidth)return;const {sc,ox,oy,fs}=svgFit(s,820,440),fl=110/(MTOW*g);
  const ix=170,iy=150,iw=440,ih=178,wx=ix+0.58*iw,wy=iy+0.16*ih,gx=wx,gy=iy+0.48*ih,nx=ix+iw+6,ny=iy+0.44*ih,tx=ix-6,ty=iy+0.46*ih;
  const lL=Math.min(200,R.L*fl),lW=Math.min(150,R.W*fl),lT=Math.min(170,R.D*8*fl),ph=F.p*Math.PI/180,lf=Math.min(80,30*R.n);
  s.innerHTML=`<g transform="translate(${ox},${oy}) scale(${sc})" style="font-size:${fs}px"><image href="${SIDE}" x="${ix}" y="${iy}" width="${iw}" height="${ih}"/>${arrow(wx,wy,wx,wy-lL,'var(--L)')}${txt(wx+14,wy-lL+6,`L ${fmt(R.L/1000,2)} kN ${kg(R.L)}`,'var(--L)')}${arrow(gx,gy,gx,gy+lW,'var(--W)')}${txt(gx+14,gy+lW-4,`W ${fmt(R.W/1000,2)} kN ${kg(R.W)}`,'var(--W)')}${arrow(nx,ny,nx+lT,ny,'var(--T)')}${txt2(nx+lT,ny-2.3*fs,`T ${fmt(R.D)} N`,kg(R.D),'var(--T)','end')}${arrow(tx,ty,tx-lT,ty,'var(--D)')}${txt2(tx-lT,ty-2.3*fs,`D ${fmt(R.D)} N`,kg(R.D),'var(--D)','start')}<g transform="translate(120,62)">${txt(0,-44,'Vista frontale','var(--ink)','middle')}<g transform="rotate(${-F.p})"><image href="${FRONT}" x="-80" y="-21" width="160" height="42"/></g><line x1="0" y1="0" x2="${-lf*Math.sin(ph)}" y2="${-lf*Math.cos(ph)}" stroke="var(--L)" stroke-width="4"/><line x1="0" y1="0" x2="0" y2="36" stroke="var(--W)" stroke-width="4"/>${txt(92,8,`n = ${fmt(R.n,2)} g`,'var(--ink)')}</g></g>`}
-pre('fPre',[["Crociera 110",{m:382,v:110,p:0,h:740}],["Salita solo",{m:280,v:90,p:0,h:740}],["Avvicinamento",{m:382,v:90,p:0,h:740}],["Virata 45°",{m:382,v:100,p:45,h:740}],["Montagna 8000 ft",{m:300,v:100,p:0,h:8000}]],F,forze);bind(fIds,F,forze);
+pre('fPre',FP,F,forze);bind(fIds,F,forze);
 
 /* ---------- PLANATA ---------- */
 const G=store.get('avid-g',{h:1500,e:7,v:90,wd:0,ws:10});const gIds=[['gh','h'],['ge','e'],['gv','v'],['gwd','wd'],['gws','ws']];
@@ -249,7 +276,7 @@ const views={forze,planata,carburante,peso,vento};
 function route(){let h=location.hash.slice(1);if(!views[h])h='forze';for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id==='v-'+h);for(const a of document.querySelectorAll('nav a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false');views[h](true)}
 addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>{const h=location.hash.slice(1);(views[h]||forze)(false);if($('tour').classList.contains('on'))place()});ro.observe(document.body);
-const steps=[{el:'nav',t:'Cinque modelli',p:'Dalla barra in basso passi tra forze in volo, planata, carburante, peso al decollo e vento in pista.'},{el:'fFig',t:'Il disegno',p:'Ogni modello ha un disegno che cambia mentre muovi i comandi.'},{el:'fPre',t:'Scenari rapidi',p:'Un tocco carica una situazione tipica del tuo Avid.'},{el:'fRead',t:'Letture e avvisi',p:'I numeri chiave e un avviso in verde o rosso. Le tue impostazioni di planata, carburante, peso e vento restano salvate su questo telefono.'},{el:'tourBtn',t:'Guida',p:'Riapri questa guida quando vuoi. In fondo a ogni scheda trovi formule, dati e ipotesi.'}];
+const steps=[{el:'nav',t:'Cinque modelli',p:'Dalla barra in basso passi tra forze in volo, planata, carburante, peso al decollo e vento in pista.'},{el:'fWhy',t:'Perché vola',p:'Sotto i pulsanti delle configurazioni trovi la spiegazione: quali forze agiscono e dove va l\'energia della benzina, dal motore all\'elica fino alla resistenza, con l\'equazione e la barra di ripartizione.'},{el:'fFig',t:'Il disegno',p:'Ogni modello ha un disegno che cambia mentre muovi i comandi.'},{el:'fPre',t:'Scenari rapidi',p:'Un tocco carica una situazione tipica del tuo Avid.'},{el:'fRead',t:'Letture e avvisi',p:'I numeri chiave e un avviso in verde o rosso. Le tue impostazioni di planata, carburante, peso e vento restano salvate su questo telefono.'},{el:'tourBtn',t:'Guida',p:'Riapri questa guida quando vuoi. In fondo a ogni scheda trovi formule, dati e ipotesi.'}];
 let ts=0;
 function place(){const s=steps[ts],el=$(s.el);el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect(),hh=Math.min(r.height,innerHeight*.55),p=6;Object.assign($('hole').style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:hh+2*p+'px'});$('tipT').textContent=`${ts+1}/${steps.length} · ${s.t}`;$('tipP').textContent=s.p;const tw=Math.min(340,innerWidth-32);let x=Math.min(Math.max(16,r.left),innerWidth-tw-16),y=r.top+hh+18;if(y+200>innerHeight)y=Math.max(16,r.top-210);$('tip').style.left=x+'px';$('tip').style.top=y+'px';$('tPrev').disabled=ts===0;$('tNext').textContent=ts===steps.length-1?'Fine':'Avanti'}
 function start(){location.hash='#forze';route();ts=0;$('tour').classList.add('on');place();$('tNext').focus()}
