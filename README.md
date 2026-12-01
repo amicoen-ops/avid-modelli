@@ -36,3 +36,4 @@ Apri `index.html` nel browser (anche offline) o dalla pagina GitHub Pages del re
 
 - 2026-12-01 — prima versione: cinque modelli, guida iniziale, salvataggio impostazioni sul dispositivo. Base per l'integrazione in HORIZON 2 (versione personale).
 - 2026-12-01 — scheda Forze: il disegno generico è sostituito dalla sagoma reale di I-A517 (vista laterale e frontale), ritagliata dalle foto usate nel libro «Capire il volo» (inserto prove HB-YEE). Le immagini sono incluse nella pagina in formato WebP, quindi funziona anche offline.
+- **2026-12-01** — Forze espresse in N/kN con l'equivalente in kg tra parentesi (figura, letture e frase di sintesi); etichette T e D su due righe sopra le frecce; riquadro "Vista frontale" riposizionato per non sovrapporsi.
