@@ -45,9 +45,9 @@ input[type=number],select{font:16px Barlow,sans-serif;min-height:44px;width:100%
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .presets .btn{min-height:38px;font-size:14px;padding:0 10px}
 .read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
-.r{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.r{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
 .r span{display:block;font-size:13px;color:var(--soft)}
-.r b{font:700 22px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r b{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .warn{margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:500;background:color-mix(in srgb,var(--T) 15%,var(--bg))}
 .warn.bad{background:color-mix(in srgb,var(--D) 18%,var(--bg))}
 .why{margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:15px;line-height:1.45}
@@ -64,7 +64,7 @@ input[type=datetime-local]{font:16px Barlow,sans-serif;min-height:44px;width:100
 .info{margin-top:18px;font-size:15px;color:var(--soft);max-width:80ch}
 .info b{color:var(--ink)}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav a{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--soft);text-decoration:none;font-size:13px;font-weight:500}
+nav a{flex:1 1 0;min-width:0;padding:0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--soft);text-decoration:none;font-size:clamp(10px,3vw,13px);font-weight:500}
 nav a svg{width:24px;height:24px}
 nav a[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--L)}
 #tour{position:fixed;inset:0;z-index:20;display:none}
@@ -295,7 +295,7 @@ function carburante(sync){if(sync)setv(cIds,C);store.set('avid-c',C);const F0=fT
  const usable=Math.max(0,F0-1),trip=C.c*C.t/60,alt=C.c*C.a/60,res=C.c*0.5,need=trip+alt+res+1,end=usable/C.c*60,left=F0-trip,imb=C.l-C.r;
  $('clv').textContent=`${fmt(C.l,1)} L`;$('crv').textContent=`${fmt(C.r,1)} L`;$('chv').textContent=`${fmt(C.h,1)} L`;$('ccv').textContent=`${fmt(C.c,1)} L/h`;
  $('cFind').textContent=`Con ${fmt(F0,1)} L (sx ${fmt(C.l,1)} · dx ${fmt(C.r,1)} · riserva ${fmt(C.h,1)}) a ${fmt(C.c,1)} L/h hai ${Math.floor(end/60)} h ${fmt(end%60)} min di autonomia; per ${C.t} min di volo + ${C.a} min di alternato + 30 min di riserva servono ${fmt(need,1)} L.`;
- cells('cRead',[["Totale a bordo",`${fmt(F0,1)} L`],["Autonomia utile",`${Math.floor(end/60)} h ${fmt(end%60)}'`],["Necessari",`${fmt(need,1)} L`],["Restano all'arrivo",`${fmt(left,1)} L`],["Peso carburante",`${fmt(F0*RHOF,1)} kg`],["Squilibrio ali",Math.abs(imb)<0.5?'bilanciate':`${fmt(Math.abs(imb)*RHOF,1)} kg più pesante la ${imb>0?'sinistra':'destra'}`],["Spia riserva dopo",`${fmt(Math.max(0,(F0-3)/C.c*60))} min`],["Margine sulla regola",`${fmt(F0-need,1)} L`]]);
+ cells('cRead',[["Totale a bordo",`${fmt(F0,1)} L`],["Autonomia utile",`${Math.floor(end/60)} h ${fmt(end%60)}'`],["Necessari",`${fmt(need,1)} L`],["Restano all'arrivo",`${fmt(left,1)} L`],["Peso carburante",`${fmt(F0*RHOF,1)} kg`],["Squilibrio ali",Math.abs(imb)<0.5?'bilanciate':`+${fmt(Math.abs(imb)*RHOF,1)} kg ${imb>0?'sx':'dx'}`],["Spia riserva dopo",`${fmt(Math.max(0,(F0-3)/C.c*60))} min`],["Margine sulla regola",`${fmt(F0-need,1)} L`]]);
  const msg=[];if(F0<need)msg.push(`Mancano ${fmt(need-F0,1)} L per rispettare volo + alternato + 30 min.`);if(Math.abs(imb)>=8)msg.push(`Ali sbilanciate di ${fmt(Math.abs(imb),1)} L (${fmt(Math.abs(imb)*RHOF,1)} kg): l'ala ${imb>0?'sinistra':'destra'} tende a scendere, serve alettone contrario.`);
  warn('cWarn',msg.length>0,msg.length?msg.join(' '):`Regola rispettata con ${fmt(F0-need,1)} L in più.`);
  const s=$('cSv');if(!s.clientWidth)return;const {sc,ox,oy,fs}=svgFit(s,600,320);
