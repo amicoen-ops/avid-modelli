@@ -101,7 +101,7 @@ nav a[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--L)}
       <div class="read" id="fRead"></div><div class="warn" id="fWarn"></div>
     </div>
   </div>
-  <p class="info"><b>Modello tarato sulle tue misure</b> (scheda Diario → Taratura): la resistenza della cellula viene dalla planata misurata con Fabio (1:11,5 al minimo, 90 km/h, massa sotto i 382 kg: valore iniziale 340 kg, da precisare), la potenza disponibile dalla salita misurata (1600 ft/min da solo a 90 km/h), la catena benzina → elica dal consumo misurato (14 L/h a 110 km/h). Così elica e carburazione reali entrano nel calcolo invece di valori teorici. Densità dell'aria da quota e temperatura esterna (estate/inverno). Formule: L = n·W, CL = 2L/(ρSV²), CD = CD0 + CD elica + CL²/(πeA), con superficie 11,38 m², allungamento 7,3, e = 0,75, CLmax ≈ 2,55 dagli stalli misurati. A motore spento: W·sinγ = D. Resistenza dell'elica stimata: al minimo ΔCD 0,004, ferma 0,0025, in mulinello 0,012. Restano stime da verificare: per effetto P e soffio, elica Ø 1,70 m, 6200 giri/2,58, deriva 0,8 m² a 3,6 m, metà della coda nel getto, calettamento ala 2°.</p>
+  <p class="info"><b>Modello tarato sulle tue misure</b> (scheda Diario → Taratura): la resistenza della cellula viene dalla planata misurata con Fabio (1:11,5 al minimo, 90 km/h, massa sotto i 382 kg: valore iniziale 340 kg, da precisare), la potenza disponibile dalla salita misurata (1600 ft/min da solo a 90 km/h), la catena benzina → elica dal consumo misurato (14 L/h a 110 km/h). Così elica e carburazione reali entrano nel calcolo invece di valori teorici. Densità dell'aria da quota e temperatura esterna (estate/inverno). Formule: L = n·W, CL = 2L/(ρSV²), CD = CD0 + CD elica + CL²/(πeA), con superficie 11,38 m², allungamento 7,3, e = 0,75, CLmax ≈ 2,55 dagli stalli misurati. A motore spento: W·sinγ = D. Resistenza dell'elica stimata: al minimo ΔCD 0,004, ferma 0,0025, in mulinello 0,012. Restano stime da verificare: per effetto P e soffio, elica DUC bipala Ø 1,70 m (modificabile in Taratura), 6200 giri/2,58, deriva 0,8 m² a 3,6 m, metà della coda nel getto, calettamento ala 2°.</p>
 </section>
 
 <section class="view" id="v-planata">
@@ -179,6 +179,7 @@ nav a[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--L)}
     <div class="f"><label>Planata misurata</label><div class="two"><div class="f"><label for="kE">Efficienza 1:E (al minimo)</label><input type="number" id="kE" min="4" max="20" step="0.1" inputmode="decimal"></div><div class="f"><label for="kvE">a km/h</label><input type="number" id="kvE" min="60" max="140" step="1" inputmode="numeric"></div></div><div class="f"><label for="kmE">massa durante la misura (kg)</label><input type="number" id="kmE" min="230" max="382" step="1" inputmode="numeric"></div></div>
     <div class="f"><label>Consumo misurato</label><div class="two"><div class="f"><label for="kC">L/h</label><input type="number" id="kC" min="5" max="25" step="0.5" inputmode="decimal"></div><div class="f"><label for="kvC">a km/h</label><input type="number" id="kvC" min="60" max="169" step="1" inputmode="numeric"></div></div><div class="f"><label for="kmC">massa (kg)</label><input type="number" id="kmC" min="230" max="382" step="1" inputmode="numeric"></div></div>
     <div class="f"><label>Salita misurata a tutto gas</label><div class="two"><div class="f"><label for="kR">ft/min</label><input type="number" id="kR" min="100" max="3000" step="10" inputmode="numeric"></div><div class="f"><label for="kvR">a km/h</label><input type="number" id="kvR" min="55" max="130" step="1" inputmode="numeric"></div></div><div class="f"><label for="kmR">massa (kg)</label><input type="number" id="kmR" min="230" max="382" step="1" inputmode="numeric"></div></div>
+    <div class="f"><label for="kdp">Elica DUC Windspoon bipala — diametro (m)</label><input type="number" id="kdp" min="1.40" max="2.00" step="0.01" inputmode="decimal"><p class="sum" style="margin:4px 0 0;color:var(--soft)">Serve per soffio sulla coda, effetto P e scia. L'elica originale di HB-YEE era una Perry 71×37 (1,80 m); quella attuale è diversa: inserisci la misura vera.</p></div>
     <div class="read" id="kRead"></div><div class="warn" id="kWarn"></div>
     <div class="row2" style="margin-top:10px"><button class="btn" id="kReset">Valori iniziali</button></div>
   </div>
@@ -219,13 +220,13 @@ const FRONT='data:image/webp;base64,UklGRoZaAABXRUJQVlA4WAoAAAAQAAAAuwIAtwAAQUxQ
 /* ---------- FORZE ---------- */
 const F={m:382,v:110,p:0,h:740,e:0,t:15};const fIds=[['fm','m'],['fv','v'],['fp','p'],['fh','h'],['ft','t'],['fe','e']];
 /* motore spento: ΔCD elica (mulinello tarato su efficienza max ≈ 7, ferma stimata) e geometria stimata per effetto P e soffio */
-const DCD=[0,0.012,0.0025,0.004],DPROP=1.70,AP=Math.PI*DPROP*DPROP/4,RID=2.58,RPMTO=6200,SFIN=0.8,LT=3.6,IMM=0.5,AW=2*Math.PI*AR/(AR+2),ABL=6*Math.PI/180;
+const DCD=[0,0.012,0.0025,0.004];let DPROP=1.70,AP=Math.PI*DPROP*DPROP/4;const RID=2.58,RPMTO=6200,SFIN=0.8,LT=3.6,IMM=0.5,AW=2*Math.PI*AR/(AR+2),ABL=6*Math.PI/180;
 /* ---------- TARATURA con le misure del pilota ---------- */
-const KDEF={E:11.5,vE:90,mE:340,cons:14,vC:110,mC:382,roc:1600,vR:90,mR:280};
+const KDEF={dp:1.70,E:11.5,vE:90,mE:340,cons:14,vC:110,mC:382,roc:1600,vR:90,mR:280};
 const K=Object.assign({},KDEF,store.get('avid-k',{}));if(!K.v2){if(K.mE===382)K.mE=340;K.v2=1}
 let CD0=0.0275,KF=1.36,PAV=28000;const R0=rho(740);
 function prAt(v,m,cd0,r=R0){const V=v/3.6,q=.5*r*V*V,CL=m*g/(q*S);return (cd0+k*CL*CL)*q*S*V}
-function calib(){const V=K.vE/3.6,q=.5*R0*V*V,CL=K.mE*g/(q*S);CD0=Math.max(0.012,CL/K.E-k*CL*CL-DCD[3]);
+function calib(){DPROP=K.dp||1.70;AP=Math.PI*DPROP*DPROP/4;const V=K.vE/3.6,q=.5*R0*V*V,CL=K.mE*g/(q*S);CD0=Math.max(0.012,CL/K.E-k*CL*CL-DCD[3]);
  KF=K.cons/(prAt(K.vC,K.mC,CD0)/1000);PAV=prAt(K.vR,K.mR,CD0)+K.mR*g*K.roc/196.85}
 calib();
 function fCalc(m,vk,phi,h,e=0){if(e)return fOff(m,vk,phi,h,e);const r=rhoF(h),V=vk/3.6,W=m*g,n=1/Math.cos(phi*Math.PI/180),L=n*W,q=.5*r*V*V,CL=L/(q*S),D=(CD0+k*CL*CL)*q*S,Pr=D*V,sh=Pr/0.7,lh=Pr/1000*KF,roc=(PAV*r/R0-Pr)/W*196.85,Vs=Math.sqrt(2*W*n/(r*S*CLmax))*3.6;return{W,n,L,CL,D,sh,lh,roc,Vs}}
@@ -404,11 +405,11 @@ $('dExp').onclick=async()=>{const name=`diario-avid-${new Date().toISOString().s
 $('dImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;let n=0;for(const x of arr)if(x&&x.ts&&x.C&&!D.some(d=>d.ts===x.ts&&d.ore===x.ore&&d.note===x.note)){D.push(x);n++}D.sort((a,b)=>b.ts.localeCompare(a.ts));dSave();warn('dWarn',0,`Importate ${n} voci.`)}catch(err){warn('dWarn',1,'File non valido: serve un diario esportato da questa pagina.')}e.target.value=''};
 
 /* ---------- TARATURA (UI) ---------- */
-const kIds=[['kE','E'],['kvE','vE'],['kmE','mE'],['kC','cons'],['kvC','vC'],['kmC','mC'],['kR','roc'],['kvR','vR'],['kmR','mR']];
+const kIds=[['kdp','dp'],['kE','E'],['kvE','vE'],['kmE','mE'],['kC','cons'],['kvC','vC'],['kmC','mC'],['kR','roc'],['kvR','vR'],['kmR','mR']];
 function taratura(sync){if(sync)setv(kIds,K);store.set('avid-k',K);calib();const pm=FP.find(x=>x[0]==='Planata al minimo');if(pm){pm[1].m=Math.round(K.mE);pm[1].v=K.vE}
  const Em=1/(2*Math.sqrt((CD0+DCD[3])*k)),vbg=Math.sqrt(2*382*g/(R0*S*Math.sqrt((CD0+DCD[3])/k)))*3.6,c90=prAt(90,382,CD0)/1000*KF,c110=prAt(110,382,CD0)/1000*KF,
   roc2=(PAV-prAt(90,382,CD0))/(382*g)*196.85,shc=prAt(K.vC,K.mC,CD0)/0.7,ec=shc/(K.cons*0.74/3600*HI);
- cells('kRead',[["CD0 cellula",fmt(CD0,4)],["Efficienza max (minimo)",`1:${fmt(Em,1)} a ${fmt(vbg)} km/h`],["Trazione disponibile",`${fmt(PAV/1000,1)} kW`],["Albero a tutto gas (elica 65%)",`${fmt(PAV/650,1)} kW`],["Benzina → albero",`${fmt(ec*100,1)}% (elica 70%)`],["Consumo",`${fmt(KF,2)} L/h per kW utile`],["Modello: 382 kg a 90",`${fmt(c90,1)} L/h`],["Modello: 382 kg a 110",`${fmt(c110,1)} L/h`],["Modello: salita in due a 90",`${fmt(roc2)} ft/min`]]);
+ cells('kRead',[["Elica",`DUC bipala Ø ${fmt(DPROP,2)} m`],["CD0 cellula",fmt(CD0,4)],["Efficienza max (minimo)",`1:${fmt(Em,1)} a ${fmt(vbg)} km/h`],["Trazione disponibile",`${fmt(PAV/1000,1)} kW`],["Albero a tutto gas (elica 65%)",`${fmt(PAV/650,1)} kW`],["Benzina → albero",`${fmt(ec*100,1)}% (elica 70%)`],["Consumo",`${fmt(KF,2)} L/h per kW utile`],["Modello: 382 kg a 90",`${fmt(c90,1)} L/h`],["Modello: 382 kg a 110",`${fmt(c110,1)} L/h`],["Modello: salita in due a 90",`${fmt(roc2)} ft/min`]]);
  const bad=PAV/650>PW||CD0<=0.0121;warn('kWarn',bad,bad?'Le misure non sono coerenti tra loro (servirebbe più potenza dei 48 kW del 582 o una resistenza impossibile): ricontrolla velocità e masse.':'Le misure sono coerenti. «Benzina → albero» e «consumo per kW» raccolgono insieme elica, carburazione e motore: se cambi elica o metti a punto i carburatori, rifai la misura del consumo.')}
 bind(kIds,K,()=>{taratura(false)});$('kReset').onclick=()=>{Object.assign(K,KDEF);taratura(true)};
 

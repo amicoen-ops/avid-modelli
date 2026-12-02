@@ -70,3 +70,4 @@ Apri `index.html` nel browser (anche offline) o dalla pagina GitHub Pages del re
     - flaperon reali 10,4/10,2° per 10°, 14/13° per 15°, 17/16° per 20°.
   - **Prova statica dell'ala** (10/5/1989): categoria N, 3,0 g, MTOW 385 kg.
   - **Elica originale:** Perry 71×37 (180×94 cm). Su I-A517 oggi c'è una DUC Windspoon bipala; nel modello resta un diametro stimato di 1,70 m.
+- **2026-12-02** — Elica: I-A517 monta oggi una **DUC Windspoon bipala**, diversa dall'originale Perry 71×37 di HB-YEE. Nel pannello Diario → Taratura c'è il nuovo campo «diametro elica» (valore iniziale 1,70 m, stimato), che si usa per il soffio sulla coda, l'effetto P e la scia elicoidale nel calcolo dell'emergenza. Il diametro vero va misurato.
