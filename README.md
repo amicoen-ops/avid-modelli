@@ -1,6 +1,6 @@
 # Modelli Avid I-A517
 
-Pagina web (un solo file `index.html`, nessuna dipendenza) con cinque modelli più diario e taratura, fisici tarati sull'Avid Flyer Mk IV STOL I-A517 (Rotax 582 UL DCDI). Pensata per il telefono: barra delle schede in basso, guida iniziale con tour, impostazioni salvate sul dispositivo.
+Pagina web (un solo file `index.html`, nessuna dipendenza), in italiano, inglese e francese, con cinque modelli più diario, taratura e dati dell'aereo modificabili, fisici tarati sull'Avid Flyer Mk IV STOL I-A517 (Rotax 582 UL DCDI). Pensata per il telefono: barra delle schede in basso, guida iniziale con tour, impostazioni salvate sul dispositivo.
 
 ## Modelli
 
@@ -77,3 +77,30 @@ Apri `index.html` nel browser (anche offline) o dalla pagina GitHub Pages del re
   - **Cosa dice la fisica:** con questo verso effetto P, scia e coppia spingono il muso a destra e chiederebbero piede sinistro.
   - **Cosa riporta il proprietario:** deve dare piede destro. Le cause possibili sono la regolazione della deriva o del timone, oppure un'ala più pesante; sono da verificare.
   - **Testo dell'emergenza:** quando il motore si pianta, la componente dovuta all'elica sparisce e il muso tende a sinistra; si centra la pallina senza dare per scontato il lato.
+- **2026-12-02** — **Versione multilingue e aereo modificabile (v2).**
+  - **Tre lingue:** italiano, inglese e francese, con il selettore IT/EN/FR in alto. La lingua del telefono è proposta al primo avvio e la scelta resta salvata (chiave `avid-lang`). Cambiano tutti i testi, le spiegazioni, la guida, le date e il formato dei numeri.
+  - **Aereo e motore modificabili** (Diario → «Aereo e motore»), così la pagina si può condividere con colleghi che hanno un altro Avid o un aereo simile. Si possono cambiare:
+    - marche, modello, apertura, superficie alare, CLmax, fattore di Oswald;
+    - peso a vuoto, massa massima, VNE, densità della benzina;
+    - serbatoi sinistro, destro e riserva, spia riserva, carburante inutilizzabile, minuti di riserva;
+    - motore, potenza in kW e in cv, riduttore, giri in decollo, consumo specifico;
+    - diametro e senso di rotazione dell'elica, piede che serve in salita;
+    - limite personale di vento al traverso e piste (testo «Nome 18/36; …»).
+  - **Motori predefiniti:**
+
+    | Motore | Potenza | Riduttore | Giri in decollo | Consumo specifico |
+    |---|---|---|---|---|
+    | Rotax 582 UL | 48 kW | 2,58 | 6200 | 425 g/kWh |
+    | Rotax 503 UL | 37 kW | 2,58 | 6000 | 450 g/kWh |
+    | Rotax 912 UL (80 cv) | 59,6 kW | 2,27 | 5500 | 285 g/kWh |
+    | Rotax 912 ULS (100 cv) | 73,5 kW | 2,43 | 5500 | 285 g/kWh |
+    | Personalizzato | a scelta | a scelta | a scelta | a scelta |
+
+    I valori di consumo specifico e i giri in decollo sono indicativi.
+  - **Cambio motore:** cambiando motore, la salita e il consumo misurati vengono azzerati e si usano i dati del motore.
+  - **Taratura:** ogni misura vale 0 se non è stata fatta. Senza la salita misurata, la trazione disponibile è potenza × 65%. Senza il consumo misurato, il consumo è il consumo specifico × la potenza all'albero, più una portata di base di circa l'8% di quella a piena potenza.
+  - **Scenari e messaggi** si adattano ai pesi, ai serbatoi e alla potenza inseriti.
+  - **«Condividi (file)»** salva aereo e taratura in un JSON. **«Esporta»** salva anche il diario. **«Importa»** accetta i file nuovi, chiede se usare l'aereo contenuto, e accetta ancora i diari esportati in precedenza.
+  - **Compatibilità:** le impostazioni salvate in precedenza restano valide; per esempio la pista 18/36 diventa la prima della lista.
+  - **Guida iniziale rinnovata**, con 12 passi tra cui lingua e «Aereo e motore»: viene riproposta una volta (chiave `avid-tour2`).
+  - **Spiegazione del senso dell'elica** ora generica: cosa dice la fisica secondo il senso inserito, con la nota sulla regolazione se il piede osservato è diverso.
