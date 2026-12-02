@@ -119,3 +119,4 @@ Apri `index.html` nel browser (anche offline) o dalla pagina GitHub Pages del re
     - atmosfera standard ISA.
   - **Guida iniziale:** c'è un passo nuovo dedicato al glossario.
   - **Intestazione:** va a capo sugli schermi stretti, così i pulsanti non escono dal bordo.
+- **2026-12-02** — Correzione: il tasto «?» non apriva il glossario sul telefono (doveva portare in fondo alla scheda Forze scorrendo la pagina). Ora apre il glossario in un pannello sopra la pagina, da qualunque scheda, con il pulsante «Chiudi»; si chiude anche toccando fuori o con Esc. Provato con il tocco su telefono e dentro la pagina pubblicata su Claude. Il glossario resta anche in fondo alla scheda Forze.
