@@ -104,3 +104,18 @@ Apri `index.html` nel browser (anche offline) o dalla pagina GitHub Pages del re
   - **Compatibilità:** le impostazioni salvate in precedenza restano valide; per esempio la pista 18/36 diventa la prima della lista.
   - **Guida iniziale rinnovata**, con 12 passi tra cui lingua e «Aereo e motore»: viene riproposta una volta (chiave `avid-tour2`).
   - **Spiegazione del senso dell'elica** ora generica: cosa dice la fisica secondo il senso inserito, con la nota sulla regolazione se il piede osservato è diverso.
+- **2026-12-02** — **Glossario e conversioni** (IT/EN/FR).
+  - **Dove si apre:** con il tasto «?» in alto, oppure in fondo alla scheda Forze.
+  - **Definizioni:** L, W, T, D, CL (cosa indica e valori tipici), CLmax, CD, CD0, resistenza indotta, CM, q, ρ, S·b·A, e, α, γ, n, E = L/D, Vz, Vs/Vbg/VNE, potenza e rendimento dell'elica, consumo specifico e potere calorifico, effetto P, scia, coppia, svergolamento e diedro.
+  - **Conversioni:**
+    - forze: kgf, N, kN;
+    - potenza: kW, cv, hp;
+    - velocità: kt, mph, km/h, m/s;
+    - lunghezze e superfici: ft, m, in, ft²;
+    - salita: ft/min, m/s;
+    - masse e volumi: lb, kg, US gal, litro di benzina (in kg e in energia);
+    - pressione e temperatura: inHg, hPa, °F, °C;
+    - energia: kWh, MJ;
+    - atmosfera standard ISA.
+  - **Guida iniziale:** c'è un passo nuovo dedicato al glossario.
+  - **Intestazione:** va a capo sugli schermi stretti, così i pulsanti non escono dal bordo.

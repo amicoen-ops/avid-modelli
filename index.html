@@ -86,6 +86,10 @@ details.ctl[open]>summary::after{transform:rotate(180deg)}
 details.ctl>summary h3{margin:0;font-size:20px}
 .ctl h4{margin:14px 0 6px;font:700 15px Barlow,sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
 .soft{color:var(--soft)}
+dl.gl{margin:8px 0}dl.gl dt{font:700 17px "Barlow Condensed",sans-serif;color:var(--L);margin-top:10px}dl.gl dd{margin:2px 0 0;font-size:15px;line-height:1.45}
+header{flex-wrap:wrap}header>div:first-child{flex:1 1 200px}
+table.cv{border-collapse:collapse;font-size:15px;width:100%}table.cv td{padding:4px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}table.cv td:nth-child(2){color:var(--soft);width:1em}
+#glBtn{min-width:44px;font-weight:700}
 .two>.f{display:flex;flex-direction:column;justify-content:flex-end}
 input[type=text]{font:16px Barlow,sans-serif;min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 </style>
@@ -93,7 +97,7 @@ input[type=text]{font:16px Barlow,sans-serif;min-height:44px;width:100%;padding:
 <body>
 <header>
   <div><h1 id="hTitle"></h1><p class="kick" id="hKick"></p></div>
-  <div class="hbtn"><select id="lang" aria-label="Lingua / Language / Langue"><option value="it">IT</option><option value="en">EN</option><option value="fr">FR</option></select><button class="btn" id="tourBtn" data-t="guide"></button></div>
+  <div class="hbtn"><select id="lang" aria-label="Lingua / Language / Langue"><option value="it">IT</option><option value="en">EN</option><option value="fr">FR</option></select><button class="btn" id="glBtn" aria-label="Glossario">?</button><button class="btn" id="tourBtn" data-t="guide"></button></div>
 </header>
 
 <section class="view" id="v-forze">
@@ -114,6 +118,7 @@ input[type=text]{font:16px Barlow,sans-serif;min-height:44px;width:100%;padding:
     </div>
   </div>
   <p class="info" id="fInfo"></p>
+  <details class="ctl" id="gloss" style="margin-top:14px"><summary><h3 data-t="glTitle"></h3></summary><div id="glBody"></div></details>
 </section>
 
 <section class="view" id="v-planata">
@@ -343,7 +348,47 @@ next:['Avanti','Next','Suivant'],
 done:['Fine','Done','Terminer'],
 dNotePh:['Meteo, pista, chi vola con te, cosa vuoi provare…','Weather, runway, who flies with you, what you want to try…','Météo, piste, avec qui vous volez, ce que vous voulez essayer…'],
 title:['Modelli','Models','Modèles'],
+glTitle:['Glossario e conversioni','Glossary and conversions','Glossaire et conversions'],
 };
+/* ---------- GLOSSARIO: [simbolo, italiano, english, français] ---------- */
+const GLOSS=[
+['L','<b>Portanza</b>: forza dell\'ala perpendicolare al vento relativo. In volo livellato L = W.','<b>Lift</b>: wing force perpendicular to the relative wind. In level flight L = W.','<b>Portance</b> : force de l\'aile perpendiculaire au vent relatif. En palier L = W.'],
+['W','<b>Peso</b> = massa × g (9,81 m/s²). 382 kg pesano 3747 N.','<b>Weight</b> = mass × g (9.81 m/s²). 382 kg weigh 3,747 N.','<b>Poids</b> = masse × g (9,81 m/s²). 382 kg pèsent 3747 N.'],
+['T','<b>Trazione</b> dell\'elica, lungo l\'asse del motore. In volo livellato T = D.','<b>Thrust</b> of the propeller, along the engine axis. In level flight T = D.','<b>Traction</b> de l\'hélice, le long de l\'axe moteur. En palier T = D.'],
+['D','<b>Resistenza</b>: forza che frena l\'aereo, parallela al vento relativo. Somma di parassita e indotta.','<b>Drag</b>: force that slows the aircraft, parallel to the relative wind. Sum of parasite and induced drag.','<b>Traînée</b> : force qui freine l\'avion, parallèle au vent relatif. Somme de la traînée parasite et induite.'],
+['CL','<b>Coefficiente di portanza</b>: numero senza unità che dice quanto "lavora" l\'ala. CL = L / (q·S). Cresce con l\'incidenza fino allo stallo: basso in crociera veloce (≈ 0,6), alto in volo lento (≈ 1–2,5).','<b>Lift coefficient</b>: a dimensionless number telling how hard the wing is working. CL = L / (q·S). It grows with angle of attack up to the stall: low in fast cruise (≈ 0.6), high in slow flight (≈ 1–2.5).','<b>Coefficient de portance</b> : nombre sans unité qui indique à quel point l\'aile « travaille ». CL = L / (q·S). Il croît avec l\'incidence jusqu\'au décrochage : faible en croisière rapide (≈ 0,6), élevé en vol lent (≈ 1–2,5).'],
+['CLmax','<b>CL massimo</b>: il valore oltre il quale l\'ala stalla. Con i flaperon abbassati è più alto. Da CLmax si ricava la velocità di stallo.','<b>Maximum CL</b>: the value beyond which the wing stalls. Higher with flaperons down. Stall speed is derived from CLmax.','<b>CL maximal</b> : valeur au-delà de laquelle l\'aile décroche. Plus élevé avec les flaperons baissés. La vitesse de décrochage s\'en déduit.'],
+['CD','<b>Coefficiente di resistenza</b>: CD = D / (q·S) = CD0 + CL²/(π·e·A).','<b>Drag coefficient</b>: CD = D / (q·S) = CD0 + CL²/(π·e·A).','<b>Coefficient de traînée</b> : CD = D / (q·S) = CD0 + CL²/(π·e·A).'],
+['CD0','<b>Resistenza parassita</b> a portanza nulla: attrito di tela, montanti, carrello, motore. Cresce col quadrato della velocità.','<b>Parasite drag</b> coefficient at zero lift: friction of fabric, struts, gear, engine. Grows with the square of speed.','<b>Traînée parasite</b> à portance nulle : frottement de la toile, haubans, train, moteur. Croît avec le carré de la vitesse.'],
+['CL²/(πeA)','<b>Resistenza indotta</b>: il prezzo della portanza (vortici d\'estremità). Grande in volo lento e in virata, piccola in crociera.','<b>Induced drag</b>: the price of lift (tip vortices). Large in slow flight and turns, small in cruise.','<b>Traînée induite</b> : le prix de la portance (tourbillons marginaux). Grande en vol lent et en virage, petite en croisière.'],
+['CM','<b>Coefficiente di momento</b> del profilo: tendenza a picchiare (negativo) che il piano di coda deve equilibrare.','<b>Moment coefficient</b> of the airfoil: nose-down tendency (negative) that the tailplane must balance.','<b>Coefficient de moment</b> du profil : tendance à piquer (négative) que le stabilisateur doit équilibrer.'],
+['q','<b>Pressione dinamica</b> = ½·ρ·V² (Pa). È la "forza del vento" sull\'aereo: raddoppiando la velocità diventa 4 volte.','<b>Dynamic pressure</b> = ½·ρ·V² (Pa). The "force of the wind" on the aircraft: doubling speed makes it 4 times larger.','<b>Pression dynamique</b> = ½·ρ·V² (Pa). La « force du vent » sur l\'avion : doubler la vitesse la multiplie par 4.'],
+['ρ','<b>Densità dell\'aria</b> (kg/m³): 1,225 al livello del mare a 15 °C. Cala con quota e caldo.','<b>Air density</b> (kg/m³): 1.225 at sea level at 15 °C. Drops with altitude and heat.','<b>Densité de l\'air</b> (kg/m³) : 1,225 au niveau de la mer à 15 °C. Diminue avec l\'altitude et la chaleur.'],
+['S · b · A','<b>Superficie alare</b> S (m²), <b>apertura</b> b (m), <b>allungamento</b> A = b²/S.','<b>Wing area</b> S (m²), <b>span</b> b (m), <b>aspect ratio</b> A = b²/S.','<b>Surface alaire</b> S (m²), <b>envergure</b> b (m), <b>allongement</b> A = b²/S.'],
+['e','<b>Fattore di Oswald</b>: quanto la distribuzione di portanza è vicina all\'ideale (1 = perfetta, ~0,75 per l\'Avid).','<b>Oswald factor</b>: how close the lift distribution is to ideal (1 = perfect, ~0.75 for the Avid).','<b>Coefficient d\'Oswald</b> : à quel point la répartition de portance est proche de l\'idéal (1 = parfaite, ~0,75 pour l\'Avid).'],
+['α','<b>Incidenza</b>: angolo tra la corda dell\'ala e il vento relativo. È lei, non la velocità, a decidere lo stallo.','<b>Angle of attack</b>: angle between wing chord and relative wind. It, not speed, decides the stall.','<b>Incidence</b> : angle entre la corde de l\'aile et le vent relatif. C\'est elle, pas la vitesse, qui décide du décrochage.'],
+['γ','<b>Angolo di discesa</b> della traiettoria in planata: sinγ = D/W.','<b>Flight-path angle</b> in a glide: sinγ = D/W.','<b>Pente</b> de la trajectoire en plané : sinγ = D/W.'],
+['n','<b>Fattore di carico</b> (g): n = L/W. In virata n = 1/cos(inclinazione): a 45° vale 1,41, a 60° vale 2.','<b>Load factor</b> (g): n = L/W. In a turn n = 1/cos(bank): 1.41 at 45°, 2 at 60°.','<b>Facteur de charge</b> (g) : n = L/W. En virage n = 1/cos(inclinaison) : 1,41 à 45°, 2 à 60°.'],
+['E = L/D','<b>Efficienza</b>: metri percorsi per metro di quota persa in planata (1:11,5 = 11,5 km da 1000 m).','<b>Glide ratio</b>: distance covered per unit of height lost in a glide (1:11.5 = 11.5 km from 1000 m).','<b>Finesse</b> : distance parcourue par mètre de hauteur perdu en plané (1:11,5 = 11,5 km depuis 1000 m).'],
+['Vz','<b>Velocità verticale</b>: salita o discesa, in ft/min o m/s.','<b>Vertical speed</b>: climb or sink, in ft/min or m/s.','<b>Vitesse verticale</b> : montée ou descente, en ft/min ou m/s.'],
+['Vs · Vbg · VNE','<b>Velocità di stallo</b>, <b>di miglior planata</b> e <b>da non superare mai</b>.','<b>Stall speed</b>, <b>best-glide speed</b> and <b>never-exceed speed</b>.','<b>Vitesse de décrochage</b>, <b>de meilleur plané</b> et <b>à ne jamais dépasser</b>.'],
+['P · ηe','<b>Potenza</b> (kW) e <b>rendimento dell\'elica</b>: la trazione utile T·V è circa il 65–70% della potenza all\'albero.','<b>Power</b> (kW) and <b>propeller efficiency</b>: useful thrust power T·V is about 65–70% of shaft power.','<b>Puissance</b> (kW) et <b>rendement de l\'hélice</b> : la puissance de traction T·V vaut environ 65–70 % de la puissance à l\'arbre.'],
+['sfc · Hi','<b>Consumo specifico</b> (g di benzina per kWh) e <b>potere calorifico</b> della benzina (43,5 MJ/kg).','<b>Specific fuel consumption</b> (g of fuel per kWh) and fuel <b>heating value</b> (43.5 MJ/kg).','<b>Consommation spécifique</b> (g de carburant par kWh) et <b>pouvoir calorifique</b> de l\'essence (43,5 MJ/kg).'],
+['P-factor','<b>Effetto P</b>: con il muso alto la pala che scende tira più di quella che sale e l\'aereo imbarda.','<b>P-factor</b>: with the nose high the descending blade pulls more than the ascending one and the aircraft yaws.','<b>Effet P</b> : nez haut, la pale descendante tire plus que la montante et l\'avion lacet.'],
+['—','<b>Scia elicoidale</b>: il getto dell\'elica ruota e colpisce di lato la deriva. <b>Coppia di reazione</b>: la cellula tende a ruotare al contrario dell\'elica.','<b>Spiral slipstream</b>: the propeller wash rotates and hits the fin sideways. <b>Torque reaction</b>: the airframe tends to roll opposite to the propeller.','<b>Souffle hélicoïdal</b> : le souffle de l\'hélice tourne et frappe la dérive de côté. <b>Couple de réaction</b> : la cellule tend à tourner à l\'inverse de l\'hélice.'],
+['—','<b>Svergolamento</b>: estremità alare calettata con meno incidenza della radice, così la radice stalla prima. <b>Diedro</b>: semiali inclinate verso l\'alto, danno stabilità laterale.','<b>Washout</b>: wing tip set at a lower angle than the root, so the root stalls first. <b>Dihedral</b>: wings angled upwards, gives lateral stability.','<b>Vrillage</b> : saumon calé à plus faible incidence que l\'emplanture, l\'emplanture décroche en premier. <b>Dièdre</b> : ailes relevées, donne la stabilité latérale.'],
+];
+/* ---------- CONVERSIONI: [da, a] (uguali in tutte le lingue, i nomi delle unità sono internazionali) ---------- */
+const CONV=[
+['1 kgf','9,81 N'],['1 N','0,102 kg'],['1 kN','102 kg'],
+['1 kW','1,36 cv (CV) · 1,341 hp'],['1 cv (CV)','0,7355 kW'],['1 hp','0,7457 kW'],
+['1 kt','1,852 km/h'],['1 mph','1,609 km/h'],['1 km/h','0,2778 m/s · 0,540 kt'],['1 m/s','3,6 km/h · 1,944 kt'],
+['1 ft','0,3048 m'],['1000 ft','305 m'],['1 m','3,281 ft'],['1 in','2,54 cm'],['1 ft²','0,0929 m²'],
+['100 ft/min','0,508 m/s'],['1 m/s','196,85 ft/min'],
+['1 lb','0,4536 kg'],['1 kg','2,205 lb'],['1 US gal','3,785 L'],['1 L (benzina / fuel / essence)','≈ 0,72 kg'],
+['1 inHg','33,86 hPa'],['°F','°C × 9/5 + 32'],['1 kWh','3,6 MJ'],['1 L (benzina / fuel / essence)','≈ 31 MJ ≈ 8,7 kWh'],
+['ISA','1013,25 hPa · 15 °C · ρ 1,225 kg/m³ · −2 °C / 1000 ft'],
+];
 
 {
 /* ---------- LINGUA ---------- */
@@ -664,7 +709,9 @@ function taratura(sync){if(sync)setv(kIds,K);store.set('avid-k',K);calib();
 bind(kIds,K,()=>{taratura(false)});$('kReset').onclick=()=>{Object.assign(K,KDEF);taratura(true)};
 
 /* ---------- TESTI FISSI E LINGUA ---------- */
-function applyStatic(){document.documentElement.lang=LANG;$('lang').value=LANG;for(const el of document.querySelectorAll('[data-t]'))el.innerHTML=tr(el.dataset.t);
+function glossary(){const c=LANGS.indexOf(LANG)+1;
+ $('glBody').innerHTML=`<p class="sum soft">${L('Cosa vogliono dire i simboli usati nelle schede, e le conversioni più utili in volo.','What the symbols used in the tabs mean, and the most useful conversions in flight.','Ce que signifient les symboles des onglets, et les conversions les plus utiles en vol.')}</p><dl class="gl">${GLOSS.map(r=>`<dt>${r[0]}</dt><dd>${r[c]}</dd>`).join('')}</dl><h4>${L('Conversioni','Conversions','Conversions')}</h4><table class="cv">${CONV.map(r=>`<tr><td>${r[0]}</td><td>=</td><td>${LANG==='en'?r[1].replace(/(\d),(\d)/g,'$1.$2'):r[1]}</td></tr>`).join('')}</table>`}
+function applyStatic(){glossary();document.documentElement.lang=LANG;$('lang').value=LANG;for(const el of document.querySelectorAll('[data-t]'))el.innerHTML=tr(el.dataset.t);
  $('hTitle').textContent=`${tr('title')} ${AC.name}`;document.title=`${tr('title')} ${AC.name}`;$('hKick').textContent=`${AC.model} · ${engName()}`;$('nav').setAttribute('aria-label',tr('title'));
  pre('fPre',FP,F,forze);pre('gPre',GP,G,planata);pre('cPre',CP,C,carburante)}
 $('lang').addEventListener('change',()=>{LANG=$('lang').value;store.set('avid-lang',LANG);applyStatic();route();if($('tour').classList.contains('on'))place()});
@@ -686,12 +733,13 @@ const steps=()=>[
  {el:'dSave',v:'diario',t:L('Diario','Log','Carnet'),p:L("Prima di partire salva le impostazioni con il contaore e le note. «Carica e simula» rimette tutto com'era e apre le Forze con il peso reale.",'Before departure save the settings with the hour meter and notes. «Load and simulate» restores everything and opens Forces with the real mass.','Avant le départ enregistrez les réglages avec l\'horamètre et des notes. « Charger et simuler » rétablit tout et ouvre Forces avec la masse réelle.')},
  {el:'acBox',v:'diario',t:L('Aereo e motore','Aircraft and engine','Avion et moteur'),p:L("Qui ogni pilota inserisce il proprio aereo: ala, pesi, serbatoi, motore (Rotax 582, 912 da 80 o 100 cv o personalizzato), elica e piste. «Condividi» crea un file da mandare ai colleghi.",'Here each pilot enters their own aircraft: wing, masses, tanks, engine (Rotax 582, 912 80 or 100 hp, or custom), propeller and runways. «Share» creates a file to send to fellow pilots.','Ici chaque pilote saisit son avion : aile, masses, réservoirs, moteur (Rotax 582, 912 de 80 ou 100 ch, ou personnalisé), hélice et pistes. « Partager » crée un fichier à envoyer aux collègues.')},
  {el:'kBox',v:'diario',t:L('Taratura','Calibration','Étalonnage'),p:L('Le misure di volo (planata, consumo, salita) rendono il modello fedele al proprio aereo. Senza misure si usano i dati del motore.','Flight measurements (glide, fuel burn, climb) make the model true to your aircraft. Without measurements engine data are used.','Les mesures en vol (plané, consommation, montée) rendent le modèle fidèle à votre avion. Sans mesures, les données moteur sont utilisées.')},
+ {el:'glBtn',t:L('Glossario e conversioni','Glossary and conversions','Glossaire et conversions'),p:L('Il tasto «?» apre il glossario: cosa sono CL, CD, q, ρ, n, efficienza, effetto P… e le conversioni (N↔kg, kW↔cv/hp, nodi, piedi, galloni, pollici di mercurio). Lo trovi anche in fondo alla scheda Forze.','The «?» button opens the glossary: what CL, CD, q, ρ, n, glide ratio, P-factor… are, and the conversions (N↔kg, kW↔hp, knots, feet, gallons, inches of mercury). It is also at the bottom of the Forces tab.','Le bouton « ? » ouvre le glossaire : ce que sont CL, CD, q, ρ, n, finesse, effet P… et les conversions (N↔kg, kW↔ch/hp, nœuds, pieds, gallons, pouces de mercure). Il est aussi en bas de l\'onglet Forces.')},
  {el:'tourBtn',t:L('Guida','Guide','Guide'),p:L('Riapri questa guida quando vuoi. In fondo a ogni scheda trovi formule, dati e ipotesi.','Reopen this guide any time. At the bottom of each tab you find formulas, data and assumptions.','Rouvrez ce guide quand vous voulez. En bas de chaque onglet se trouvent formules, données et hypothèses.')}];
 let ts=0;
 function place(){const st=steps(),s=st[ts],want=s.v||'forze';if(location.hash.slice(1)!==want){history.replaceState(null,'','#'+want);route()}const el=$(s.el);if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect(),hh=Math.min(r.height,innerHeight*.55),p=6;Object.assign($('hole').style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:hh+2*p+'px'});$('tipT').textContent=`${ts+1}/${st.length} · ${s.t}`;$('tipP').textContent=s.p;const tw=Math.min(340,innerWidth-32);let x=Math.min(Math.max(16,r.left),innerWidth-tw-16),y=r.top+hh+18;if(y+200>innerHeight)y=Math.max(16,r.top-210);$('tip').style.left=x+'px';$('tip').style.top=y+'px';$('tPrev').disabled=ts===0;$('tNext').textContent=ts===st.length-1?tr('done'):tr('next')}
 function start(){location.hash='#forze';route();ts=0;$('tour').classList.add('on');place();$('tNext').focus()}
 function end(){$('tour').classList.remove('on');store.set('avid-tour2',1)}
-$('tourBtn').onclick=start;$('tEnd').onclick=end;$('tPrev').onclick=()=>{if(ts>0){ts--;place()}};$('tNext').onclick=()=>{if(ts<steps().length-1){ts++;place()}else end()};
+$('tourBtn').onclick=start;$('glBtn').onclick=()=>{location.hash='#forze';route();const d=$('gloss');d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),50)};$('tEnd').onclick=end;$('tPrev').onclick=()=>{if(ts>0){ts--;place()}};$('tNext').onclick=()=>{if(ts<steps().length-1){ts++;place()}else end()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tour').classList.contains('on'))end()});
 applyStatic();route();
 if(!store.get('avid-tour2',0))setTimeout(start,400);
