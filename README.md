@@ -120,3 +120,16 @@ Apri `index.html` nel browser (anche offline) o dalla pagina GitHub Pages del re
   - **Guida iniziale:** c'è un passo nuovo dedicato al glossario.
   - **Intestazione:** va a capo sugli schermi stretti, così i pulsanti non escono dal bordo.
 - **2026-12-02** — Correzione: il tasto «?» non apriva il glossario sul telefono (doveva portare in fondo alla scheda Forze scorrendo la pagina). Ora apre il glossario in un pannello sopra la pagina, da qualunque scheda, con il pulsante «Chiudi»; si chiude anche toccando fuori o con Esc. Provato con il tocco su telefono e dentro la pagina pubblicata su Claude. Il glossario resta anche in fondo alla scheda Forze.
+- **2026-12-03** — Scheda Forze: nuovo riquadro **Incidenza e stallo** (IT/EN/FR), sotto «Calcoli della portanza».
+  - **Comandi:** cursore dell'incidenza α (da −6° a 30°) e scelta flaperon (0/10/15/20°).
+  - **Disegno:** profilo inclinato con linee di flusso; quando il flusso si stacca compaiono i vortici, e la freccia indica il rapporto L/W.
+  - **Calcoli mostrati:**
+    - CL ≈ 2π(α − α₀) del profilo (teoria dei profili sottili);
+    - CL dell'ala finita, 2π·A/(A+2)·(α − α₀), più il contributo dei flaperon;
+    - L/W alla velocità e massa della configurazione;
+    - velocità di volo livellato v = √(2W/(ρ·S·CL)).
+  - **Letture:** incidenza di stallo, α₀ e stato del flusso (attaccato o staccato).
+  - **Avvisi:** stallo con la manovra di uscita, portanza minore del peso, oppure g in richiamata.
+  - **Ipotesi stimate:** stallo dell'ala pulita verso 15°; flaperon a 20° portano il CL fino al CLmax dell'aereo e anticipano lo stallo di circa 2°; oltre lo stallo il CL cala in modo indicativo.
+  - **Glossario:** nuove voci v_level e α₀ · αst.
+  - **Guida iniziale:** nuovo passo dedicato al riquadro.
